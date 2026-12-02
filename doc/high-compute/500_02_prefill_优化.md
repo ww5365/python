@@ -29,7 +29,7 @@
 
 
 
-截至 **2026-12-02**，vLLM-Ascend 社区已有几项重叠工作。**P3 的 DSpark context-KV-only 已有直接对应的 RFC 和作者实现。P5 的 Mega-MHC、P7 的新版 MegaMoE 已有 950 PR。我们最想先做的 P1「跳过中间 chunk 的主模型采样」和 P2「尾窗输出一路保持紧凑」，本次没有找到同范围的开放 PR。**
+## 截至 **2026-12-02**，vLLM-Ascend 社区已有几项重叠工作。**P3 的 DSpark context-KV-only 已有直接对应的 RFC 和作者实现。P5 的 Mega-MHC、P7 的新版 MegaMoE 已有 950 PR。我们最想先做的 P1「跳过中间 chunk 的主模型采样」和 P2「尾窗输出一路保持紧凑」，本次没有找到同范围的开放 PR。**
 
 | 上轮方向 | 社区状态 | 对我们 A3 的判断 |
 |---|---|---|
