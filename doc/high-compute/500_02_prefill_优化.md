@@ -62,3 +62,11 @@
 | **P8 · Encoder-only P** | **可以单独立项。** 需要改 P/D 交接和 D 首步，主要看 P 显存能否转化成副本密度或吞吐。 |
 
 **第一批开发排 P1、P2。** P3 的社区方案可以同时验证。如果生产跑 `PCP4`，把 P4 提到首批；如果想并行推进算子，先起 P5 的 A3 BF16 原型。
+
+
+
+
+
+https://github.com/vllm-project/vllm-ascend/pull/24334
+
+https://cursor.com/agents/bc-ef182a75-76a5-41a5-b40f-243de445eb26
