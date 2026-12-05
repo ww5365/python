@@ -21,3 +21,37 @@
 * [Transformer dry run](https://llm.manogya.dev/#inference/overview) [学习总结]()
 
 
+
+
+# deepseek v4.1
+
+以下是上一轮提到的四个项目的链接：
+
+**1. `petergpt/transformer-architecture`**
+这是交互式 3D 架构探索项目，可以直接在线体验。
+- **GitHub 仓库**：https://github.com/petergpt/transformer-architecture
+- **在线演示**：https://transformer-architecture.petergostev.chatgpt.site/ 
+
+**2. `geekchow/deepseek-v41-flash-inference-guide`**
+这个仓库包含了推理部署的流程图示，其中有两个关键文件值得关注：
+- **`walkthrough-annotated.drawio`（静态全景图）**：https://github.com/geekchow/deepseek-v41-flash-inference-guide/blob/main/diagrams/walkthrough-annotated.drawio 
+- **`06-walkthrough-interactive.html`（交互式逐跳演示）**：https://github.com/geekchow/deepseek-v41-flash-inference-guide/blob/main/06-walkthrough-interactive.html 
+
+**3. `zardini.mit.edu` 交互式架构图表**
+这是 MIT 提供的 Deep Learning Diagrams 页面，其中包含 DeepSeek-V4.1-Flash 的交互式完整架构图。
+- **交互式图表页**：https://zardini.mit.edu/diagrams/ 
+- 你也可以在该页面直接寻找 DeepSeek-V4.1-Flash 的专属入口，它被描述为一件“绝对的艺术品”（absolute artwork），涉及混合流（mixed streams）、批量索引器（batched indexers）等复杂机制。
+
+
+**4. FlashScope —— 源码级的 3D 推理观测台
+项目地址：https://github.com/hyfine/flashscope
+
+核心定位：一个基于源码的3D推理观测台，用于DeepSeek V4.1 Flash。它通过回放从真实参考实现中追踪到的执行轨迹（trace），来可视化一次查询是如何在模型中流动的。
+
+** 5. 区别
+| 项目 | 可视化焦点 | 与前向计算的关系 |
+| :--- | :--- | :--- |
+| **FlashScope** | **执行轨迹 (Execution Trace)**：Token在层间的流动、缓存状态、路由决策等动态事件。 | **直接相关**。它尝试可视化的正是“计算如何一步步发生”。 |
+| **petergpt/transformer-architecture** | **架构与数据流 (Architecture & Data Flow)**：提供交互式3D模型，展示Transformer和DeepSeek V4.1 Flash的组件与连接。 | **间接相关**。作者明确说明其Token流量、注意力模式等是**示意性的（schematic）** ，并不运行真实的神经网络，因此无法展示真实计算过程。 |
+| **MIT Deep Learning Diagrams** | **交互式架构图 (Interactive Architecture Diagram)**：以交互式图表的形式呈现DeepSeek-V4.1-Flash的复杂结构，被描述为“绝对的艺术品”。 | **间接相关**。它是理解模型静态结构的优秀工具，但通常不包含动态执行过程的追踪。 |
+
