@@ -25,7 +25,7 @@
 
 # deepseek v4.1
 
-以下是上一轮提到的四个项目的链接：
+## v4.1 架构可视化
 
 **1. `petergpt/transformer-architecture`**
 这是交互式 3D 架构探索项目，可以直接在线体验。
@@ -43,12 +43,17 @@
 - 你也可以在该页面直接寻找 DeepSeek-V4.1-Flash 的专属入口，它被描述为一件“绝对的艺术品”（absolute artwork），涉及混合流（mixed streams）、批量索引器（batched indexers）等复杂机制。
 
 
-**4. FlashScope —— 源码级的 3D 推理观测台
+**4. FlashScope —— 源码级的 3D 推理观测台**
 项目地址：https://github.com/hyfine/flashscope
 
 核心定位：一个基于源码的3D推理观测台，用于DeepSeek V4.1 Flash。它通过回放从真实参考实现中追踪到的执行轨迹（trace），来可视化一次查询是如何在模型中流动的。
 
-** 5. 区别
+
+**5. 静态模型解剖的网站**
+
+https://model.ai-muninn.com/zh-TW/?model=deepseek&layer=1&region=embedding
+
+**6. 区别**
 | 项目 | 可视化焦点 | 与前向计算的关系 |
 | :--- | :--- | :--- |
 | **FlashScope** | **执行轨迹 (Execution Trace)**：Token在层间的流动、缓存状态、路由决策等动态事件。 | **直接相关**。它尝试可视化的正是“计算如何一步步发生”。 |

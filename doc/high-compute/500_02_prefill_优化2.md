@@ -214,3 +214,8 @@ vllm bench serve \
 - 输出不是逐 bit 相同。RMS 的部分和顺序可能有 1 ULP 的差别，后面的层会把它放大，所以不要用 token 是否一致来判断性能跑没跑对。正确性用单卡 nightly 先确认一遍：`pytest -sv tests/e2e/nightly/single_node/ops/singlecard_ops/triton/test_mhc_boundary.py`。
 
 端到端 TTFT 的幅度可能不大。这个边界相对 indexer 和 MegaMoE 只是一小段，账面上是每 token 少 6.25% 的边界流量、每层少两次 launch，40 层叠在 8192 token 上。TTFT 用来说明用户能看到的变化；kernel 耗时用来说明这块本身变了多少。两边都还没有 A3 实测数字。
+
+
+
+
+
