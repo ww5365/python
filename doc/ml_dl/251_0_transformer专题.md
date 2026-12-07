@@ -60,3 +60,7 @@ https://model.ai-muninn.com/zh-TW/?model=deepseek&layer=1&region=embedding
 | **petergpt/transformer-architecture** | **架构与数据流 (Architecture & Data Flow)**：提供交互式3D模型，展示Transformer和DeepSeek V4.1 Flash的组件与连接。 | **间接相关**。作者明确说明其Token流量、注意力模式等是**示意性的（schematic）** ，并不运行真实的神经网络，因此无法展示真实计算过程。 |
 | **MIT Deep Learning Diagrams** | **交互式架构图 (Interactive Architecture Diagram)**：以交互式图表的形式呈现DeepSeek-V4.1-Flash的复杂结构，被描述为“绝对的艺术品”。 | **间接相关**。它是理解模型静态结构的优秀工具，但通常不包含动态执行过程的追踪。 |
 
+## v4.1 整体架构解读
+
+
+1. [DeepSeek-V4.1-Flash 到底改了什么](https://mp.weixin.qq.com/s/MLatexEz4d5VmZ8V-iVGFA)

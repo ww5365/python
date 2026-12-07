@@ -1,6 +1,9 @@
 
 
 ## 一、inference 推理
+### 0 背景
+
+学习：https://llm.manogya.dev/#inference/overview 过程中的疑问
 
 ### 1.1 BLOCK1
 
