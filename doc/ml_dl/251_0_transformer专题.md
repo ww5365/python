@@ -53,6 +53,12 @@
 
 https://model.ai-muninn.com/zh-TW/?model=deepseek&layer=1&region=embedding
 
+
+**6. LLM Architecture Gallery
+
+Sebastian Raschka 的“LLM Architecture Gallery”（大语言模型架构画廊），它是一个系统化收集、整理并可视化展示各类大语言模型架构的在线参考图谱。
+https://sebastianraschka.com/llm-architecture-gallery/#card-deepseek-v4-1-flash
+
 **6. 区别**
 | 项目 | 可视化焦点 | 与前向计算的关系 |
 | :--- | :--- | :--- |
