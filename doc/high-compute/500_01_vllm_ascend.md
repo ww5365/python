@@ -1,7 +1,115 @@
 
 
-## vLLM-Ascend的图执行优化
+## 启动脚本分析
 
+
+单机环境下进行数据并行（DP）和模型并行（TP）混合部署 脚本
+
+```shell
+#!/usr/bin/env bash
+
+MODEL_PATH="/mnt/weight/DeepSeek-V4.1-Flash-1017-w8a8"
+
+unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY all_proxy ALL_PROXY
+export no_proxy="127.0.0.1,localhost"
+
+export HCCL_SOCKET_IFNAME=enp162s0f0
+export GLOO_SOCKET_IFNAME=enp162s0f0
+export TP_SOCKET_IFNAME=enp162s0f0
+export HCCL_IF_IP=10.246.63.58
+export VLLM_HOST_IP=10.246.63.58
+export HCCL_WHITELIST_DISABLE=1
+
+export VLLM_USE_V2_MODEL_RUNNER=1
+export VLLM_ENGINE_READY_TIMEOUT_S=36000
+export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+
+export HCCL_BUFFSIZE=1024
+export HCCL_OP_EXPANSION_MODE="AIV"
+
+vllm serve "$MODEL_PATH" \
+    --host 0.0.0.0 \
+    --port 8006 \
+    --max-model-len 150000 \
+    --max-num-batched-tokens 8192 \
+    --served-model-name dsv41 \
+    --gpu-memory-utilization 0.9 \
+    --max-num-seqs 32 \
+    --data-parallel-size 4 \
+    --tensor-parallel-size 4 \
+    --enable-expert-parallel \
+    --tokenizer-mode deepseek_v41 \
+    --reasoning-parser deepseek_v41 \
+    --tool-call-parser deepseek_v41 \
+    --enable-auto-tool-choice \
+    --safetensors-load-strategy lazy \
+    --quantization ascend \
+    --block-size 128 \
+    --no-enable-prefix-caching \
+    --compilation-config '{"cudagraph_mode":"FULL_DECODE_ONLY"}' \
+    --async-scheduling \
+    --no-swa-bounded-replay \
+    --engram-config '{"cpu_offload":true,"dp_shared_memory":true}' \
+    --additional-config '{
+        "ascend_compilation_config":{
+            "enable_npugraph_ex":true,
+            "enable_static_kernel":false
+        },
+        "ascend_fusion_config":{"fusion_ops_mhc_boundary":false},
+        "enable_cpu_binding":true,
+        "enable_fused_mc2":1,
+        "enable_flashcomm1":false,
+        "enable_shared_expert_dp":true
+    }'
+```
+
+
+### 单机混部(一个 vllm serve,DP4/TP4) ，中DP4 TP4 是什么意思？ 通过启动脚本能看出来是单机混部？
+
+
+#### DP4/TP4
+* TP4 (Tensor Parallel Size = 4)：张量并行，指的是将模型单个Transformer层的权重矩阵切分到4个NPU上。这相当于把一个模型“拆开”放在4张卡上协同计算，主要目的是解决单个模型太大、一张卡放不下的问题。每次前向传播时，这4张卡之间需要进行频繁的通信来同步数据。
+
+* DP4 (Data Parallel Size = 4)：数据并行，指的是将模型完整复制4份，每份部署在一个独立的DP组上。这相当于有4个完整的模型“副本”同时独立工作，每个副本处理不同的请求批次，主要目的是为了提升系统的整体吞吐量。
+
+* 核心标志：DP4与TP4同时存在：脚本中同时设置了 --data-parallel-size 4 和 --tensor-parallel-size 4。这直接表明部署采用了DP与TP混合的并行策略
+
+#### 单机混部
+
+* 怎么判断？ 
+“单机”的线索：缺少跨节点参数：脚本中没有出现任何用于多机分布式部署的参数，例如：
+
+--data-parallel-address 或 --data-parallel-master-ip（指定主节点IP）
+--data-parallel-start-rank（指定起始rank）
+--data-parallel-rpc-port（指定通信端口）
+--headless（无头模式，用于从节
+
+* “混部”的意图？
+MoE模型与Expert Parallel：脚本中的 --enable-expert-parallel 是关键信号。对于MoE（混合专家）模型，数据并行（DP）和张量并行（TP）的混合使用是一种常见优化。脚本说明中提到的“单机混部”概念，通常就是指这种在单机内同时利用DP和TP/EP来高效服务大模型的策略
+
+
+
+### w8a8权重 + 16张卡 * 64G的hbm，DP4 4个模型并行？装4份模型数据能装下吗？
+
+DeepSeek-V4.1-Flash 的 w8a8 量化版本，在昇腾硬件上，权重约 797.6 GB
+HBM： 16 * 64G = 1024G
+减负载手段？
+
+#### Engram表被卸载到主机内存
+```shell
+--engram-config '{"cpu_offload":true,"dp_shared_memory":true}'
+```
+Engram 嵌入表组件（约 203 GB）， 4个DP副本的Engram表压力，绝大部分由主机内存承担。
+
+#### 懒加载 + 专家并行
+
+MoE模型的专家层（Expert）权重也并非全部常驻HBM。结合 --safetensors-load-strategy lazy（延迟加载）和 --enable-expert-parallel，系统可以仅在需要时将特定专家的权重加载到HBM中，用完后即可替换出去。
+
+所以，HBM中实际存放的，主要是非专家骨干网络、共享专家以及当前激活的少量路由专家。这使4个副本的核心计算权重得以被1024GB的HBM容纳。
+
+
+
+## vLLM-Ascend的图执行优化
 ### CANN侧的(GE)图编译优化和vLLM-Ascend的图执行优化区别
 
 | | **CANN GE（编译器）** | **vLLM-Ascend ACLGraphWrapper（播放器）** |
