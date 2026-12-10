@@ -73,3 +73,9 @@ https://sebastianraschka.com/llm-architecture-gallery/#card-deepseek-v4-1-flash
 2. [详细分析 DeepSeek-V4.1 Flash 技术报告(1) : 模型结构](https://mp.weixin.qq.com/s/2Apx01jPq98D_MNxmKLjpw)
 3. [技术报告深度解析](https://aceee-1222.github.io/technical-report-notes/DeepSeek/V4.1/analysis/deepseek-v4.1-analysis.html?utm_source=chatgpt.com#provenance)
 4. [DeepSeek V4.1 Flash用了哪些黑科技？](https://eu.36kr.com/zh/p/3980013761182466)
+5. [DeepSeek-AI. DeepSeek-V4.1-Flash: Pushing the Limits of KV Cache Compression - 论文精读-高质量](https://suckl.github.io/research-atlas/papers/deepseek-v4-1-flash.html)
+6. [深入理解 AI Infra：量化分析与系统设计 - 李博杰 书](https://github.com/bojieli/ai-infra-book)
+
+## v4.1 关键技术点和源码解读
+
+1. [v4.1 源码学习](https://github.com/Lebhoryi/deepseek_v41_flash_learning.git)
