@@ -80,6 +80,52 @@ https://sebastianraschka.com/llm-architecture-gallery/#card-deepseek-v4-1-flash
 
 1. [v4.1 源码学习](https://github.com/Lebhoryi/deepseek_v41_flash_learning.git)
 
+2. 关键技术点汇总：
+**1. CED：Causal Encoder–Decoder**
+
+20 层因果 Encoder + 20 层 Decoder。输入和输出阶段采用不同的计算路径。
+
+[DeepSeek-V4: a million-token context that agents can actually use](https://images.openai.com/static-rsc-4/sSMDVDO6VFvinKPmEOX4dSMbR9ZiO0E7XY2FlBQsvmxiPWcrEEakaLR1FyfoJ8oxQ7UhXgdYcBARejF0-fb6KY8ck7N9pgn0wkib5V3tjDbACEjNuKbdDwdVp0qPKP7M7KcH5qdyVownxB_nIykBtmRTbQiiIqzmLS4fOVLqbP4?purpose=inline)
+
+**2. CSA2：Compressed Sparse Attention 2**
+
+压缩 KV、跨层复用 KV，并结合稀疏注意力降低长上下文计算和缓存开销。
+
+[一文通透让Meta恐慌的DeepSeek-V3：在MoE、GRPO、MLA基础上提出Multi-Token预测(含FP8训练详解)\_moe mla-CSDN博客](https://images.openai.com/static-rsc-4/WyoS_6nF-pJS42-BCyyOZ2LcIkvOS4PzG7Mk03VAImf7gnf7sD1e5gwKMQ_s5vV3BCS1DxRyovTazHa1KhjIS15YpPDW74nF8UGUlu5Ghp-Y2xiXMjRkzmaaBIDk7mBX6mwPyGSXxsTYyFtEkMsFHM7VLhdz22vGBKAKySCrpEQ?purpose=inline)
+
+**3. MoE：专家混合网络**
+
+552B Backbone 参数，Prefill 每 Token 激活约 8B，Decode 每 Token 激活约 16B。
+
+[Engram: DeepSeek AI가 공개한 대규모 언어 모델을 위한 조건부 메모리(Conditional Memory) 아키텍처 - 읽을거리&정보공유 - PyTorchKR](https://images.openai.com/static-rsc-4/38KG6ZeoxhQdixbsCWdgIlmJOAl6_oCjZO4CQ87wllN9-HyBQZhlnEuk5PdaBgJBlBjibgJnmNWS2HHmP9arS2gUxPftpjNNki3dQM_sRNx8SjSiEXVUxtyacgBXsUaq-uOp-c1nnR57sOvDzMT8-_x_pftIGSFTTLuY2dfyNrk?purpose=inline)
+
+**4. Engram：条件记忆模块**
+
+利用 N-gram 哈希检索记忆，补充传统神经网络的计算式知识存储。
+
+[推理提速80%！DeepSeek新品突然发大招！ - 雷科技](https://images.openai.com/static-rsc-4/MGPFGWsKQIXYH0DAA9TsoBiQLFuJTt0mePHH6yLoNY2ZT2hgwRxvXx-XxqvLKLbIx8W8IpSVG1F6ZetN548xGwkBMmogwPgtdt9GYvrLsws59NGb3oDclMkItzdie8Iy2DcwGYKbidQGZ5DQb_xIZdHBMz4FDMrljceEtwC2YO4?purpose=inline)
+
+**5. DSpark：推测解码**
+
+半自回归草稿生成与置信度调度验证，提高 Token 生成效率。
+
+[A Technical Tour of the DeepSeek Models from V3 to V3.2](https://images.openai.com/static-rsc-4/O0D_uIOL13wPpKPQoQJ5N0KkgAySHytFwWRT41pD0Z9pf6W20ghS7zq9nk4L8oE5W93qr5MU8HotwsGz6sIA7AuRBhN5K8-876rBc_Hk-NPzQq5xpMoDUIHgQ45ss-32aVTItgimq79AaMAw0s6SC2m-MWeNCBH5UWxUIUFI26I?purpose=inline)
+
+**6. Single-Pass mHC：超连接**
+
+多条残差流之间进行受约束的信息混合，并优化执行时的内存流量。
+
+此外还要学习：
+
+- SWA：滑动窗口注意力。
+- Hierarchical Sparse Indexer：分层稀疏索引。
+- FP4 KV Cache：低精度缓存。
+- SWA Bounded Replay：通过有限窗口重放重建局部 KV 状态。
+- DeepSeek-ViT：视觉编码器及多模态输入。
+
+这些是理解 V4.1 Flash 的核心知识点，而不应只学习普通 Transformer + MoE。
+
+
 ## v4.1 学习思路
 
 整体架构   -》 关键技术点 -》 数学原理+数据示例计算
