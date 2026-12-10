@@ -126,6 +126,9 @@ https://sebastianraschka.com/llm-architecture-gallery/#card-deepseek-v4-1-flash
 这些是理解 V4.1 Flash 的核心知识点，而不应只学习普通 Transformer + MoE。
 
 
+## 数学原理和示例
+
+1. [DeepSeek V4.1 Flash 深度拆解：从架构到计算，讲透 CSA2](https://www.bilibili.com/video/BV1qMhy6eEMT?spm_id_from=333.788.videopod.sections&vd_source=ff1d5f0f1a1b50dc5fc0b20e64d1bba6)
 ## v4.1 学习思路
 
 整体架构   -》 关键技术点 -》 数学原理+数据示例计算
