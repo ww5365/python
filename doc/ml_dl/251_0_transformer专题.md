@@ -79,3 +79,7 @@ https://sebastianraschka.com/llm-architecture-gallery/#card-deepseek-v4-1-flash
 ## v4.1 关键技术点和源码解读
 
 1. [v4.1 源码学习](https://github.com/Lebhoryi/deepseek_v41_flash_learning.git)
+
+## v4.1 学习思路
+
+整体架构   -》 关键技术点 -》 数学原理+数据示例计算
