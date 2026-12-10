@@ -72,3 +72,4 @@ https://sebastianraschka.com/llm-architecture-gallery/#card-deepseek-v4-1-flash
 1. [DeepSeek-V4.1-Flash 到底改了什么](https://mp.weixin.qq.com/s/MLatexEz4d5VmZ8V-iVGFA)
 2. [详细分析 DeepSeek-V4.1 Flash 技术报告(1) : 模型结构](https://mp.weixin.qq.com/s/2Apx01jPq98D_MNxmKLjpw)
 3. [技术报告深度解析](https://aceee-1222.github.io/technical-report-notes/DeepSeek/V4.1/analysis/deepseek-v4.1-analysis.html?utm_source=chatgpt.com#provenance)
+4. [DeepSeek V4.1 Flash用了哪些黑科技？](https://eu.36kr.com/zh/p/3980013761182466)
