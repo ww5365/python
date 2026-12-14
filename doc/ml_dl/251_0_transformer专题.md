@@ -77,7 +77,10 @@ https://sebastianraschka.com/llm-architecture-gallery/#card-deepseek-v4-1-flash
 6. [深入理解 AI Infra：量化分析与系统设计 - 李博杰 书](https://github.com/bojieli/ai-infra-book)
 7. [DeepSeek-V4.1 的注意力机制（第一篇）--硅基纪元--高质量--一个系列都可参考](https://mp.weixin.qq.com/s/QzftZMu9uO0h-xwHXLrdvg)
 8. [155 万亿 Tokens/天是怎么跑出来的：拆解 DeepSeek V4.1 Flash 推理系统](https://mp.weixin.qq.com/s/x3BtIpp6SzER_XjxXKnHPQ)
-9. []()
+
+
+hw 内部：
+1. [hw-内部-松鼠会-DeepSeek V4.1 Flash 模型结构、特性与部署-已打印ppt](https://2012labs.XX.com/#/spark/lab/1334346547864350720/detail)
 
 ## v4.1 关键技术点和源码解读
 
