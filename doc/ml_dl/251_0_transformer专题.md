@@ -76,6 +76,7 @@ https://sebastianraschka.com/llm-architecture-gallery/#card-deepseek-v4-1-flash
 
 hw 内部：
 1. [hw-内部-松鼠会-DeepSeek V4.1 Flash 模型结构、特性与部署-已打印ppt](https://2012labs.XX.com/#/spark/lab/1334346547864350720/detail)
+2. [DeepSeek昇腾大EP推理解决方案-ileaning-](https://ilearning.XX.com/course/100000/application-learn/COU20250606000007?classCode=&sourcesType=&blockType=&blockId=&sxz-lang=zh_CN&courseId=1930450422310817793&resourceId=1930450424185675777&typeId=micro#c47e5cbb61574f1fb47974e631d018d9)
 
 ## v4.1 关键技术点和源码解读
 
