@@ -59,12 +59,7 @@ https://model.ai-muninn.com/zh-TW/?model=deepseek&layer=1&region=embedding
 Sebastian Raschka 的“LLM Architecture Gallery”（大语言模型架构画廊），它是一个系统化收集、整理并可视化展示各类大语言模型架构的在线参考图谱。
 https://sebastianraschka.com/llm-architecture-gallery/#card-deepseek-v4-1-flash
 
-**6. 区别**
-| 项目 | 可视化焦点 | 与前向计算的关系 |
-| :--- | :--- | :--- |
-| **FlashScope** | **执行轨迹 (Execution Trace)**：Token在层间的流动、缓存状态、路由决策等动态事件。 | **直接相关**。它尝试可视化的正是“计算如何一步步发生”。 |
-| **petergpt/transformer-architecture** | **架构与数据流 (Architecture & Data Flow)**：提供交互式3D模型，展示Transformer和DeepSeek V4.1 Flash的组件与连接。 | **间接相关**。作者明确说明其Token流量、注意力模式等是**示意性的（schematic）** ，并不运行真实的神经网络，因此无法展示真实计算过程。 |
-| **MIT Deep Learning Diagrams** | **交互式架构图 (Interactive Architecture Diagram)**：以交互式图表的形式呈现DeepSeek-V4.1-Flash的复杂结构，被描述为“绝对的艺术品”。 | **间接相关**。它是理解模型静态结构的优秀工具，但通常不包含动态执行过程的追踪。 |
+
 
 ## v4.1 整体架构解读
 
