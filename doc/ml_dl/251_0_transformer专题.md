@@ -73,9 +73,11 @@ https://sebastianraschka.com/llm-architecture-gallery/#card-deepseek-v4-1-flash
 7. [DeepSeek-V4.1 的注意力机制（第一篇）--硅基纪元--高质量--一个系列都可参考](https://mp.weixin.qq.com/s/QzftZMu9uO0h-xwHXLrdvg)
 8. [155 万亿 Tokens/天是怎么跑出来的：拆解 DeepSeek V4.1 Flash 推理系统](https://mp.weixin.qq.com/s/x3BtIpp6SzER_XjxXKnHPQ)
 
+9. 视频解读，还是比较高质量的 [DeepSeek-V4.1-Flash 为什么能加快模型推理？理解 Causal Encoder-Decoder（CED） 架构](https://www.bilibili.com/video/BV1FVYk6gEZ1/?spm_id_from=333.1387.favlist.content.click&vd_source=ff1d5f0f1a1b50dc5fc0b20e64d1bba6) 
 
 hw 内部：
 1. [hw-内部-松鼠会-DeepSeek V4.1 Flash 模型结构、特性与部署-已打印ppt](https://2012labs.XX.com/#/spark/lab/1334346547864350720/detail)
+
 2. [DeepSeek昇腾大EP推理解决方案-ileaning-](https://ilearning.XX.com/course/100000/application-learn/COU20250606000007?classCode=&sourcesType=&blockType=&blockId=&sxz-lang=zh_CN&courseId=1930450422310817793&resourceId=1930450424185675777&typeId=micro#c47e5cbb61574f1fb47974e631d018d9)
 
 ## v4.1 关键技术点和源码解读
@@ -131,6 +133,19 @@ hw 内部：
 ## 数学原理和示例
 
 1. [DeepSeek V4.1 Flash 深度拆解：从架构到计算，讲透 CSA2](https://www.bilibili.com/video/BV1qMhy6eEMT?spm_id_from=333.788.videopod.sections&vd_source=ff1d5f0f1a1b50dc5fc0b20e64d1bba6)
+
+
 ## v4.1 学习思路
 
 整体架构   -》 关键技术点 -》 数学原理+数据示例计算
+
+正在学习的是：
+
+7. mhc和engram 都写了技术前沿：[DeepSeek-V4.1 的注意力机制（第一篇）--硅基纪元--高质量--一个系列都可参考](https://mp.weixin.qq.com/s/QzftZMu9uO0h-xwHXLrdvg)
+
+9. 视频解读，还是比较高质量的 [DeepSeek-V4.1-Flash 为什么能加快模型推理？理解 Causal Encoder-Decoder（CED） 架构](https://www.bilibili.com/video/BV1FVYk6gEZ1/?spm_id_from=333.1387.favlist.content.click&vd_source=ff1d5f0f1a1b50dc5fc0b20e64d1bba6) 
+
+hw 内部：
+1. [hw-内部-松鼠会-DeepSeek V4.1 Flash 模型结构、特性与部署-已打印ppt](https://2012labs.XX.com/#/spark/lab/1334346547864350720/detail)  12月的记事中可以找到材料
+
+
