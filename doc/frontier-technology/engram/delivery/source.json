@@ -1,0 +1,88 @@
+{
+  "title": "推理技术洞察｜Engram：DeepSeek-V4.1 把静态记忆做成可预取查表之后，推理侧真正要管的是什么",
+  "generated_at": "2026-12-21 02:36:22",
+  "primary_article": {
+    "title": "DeepSeek-V4.1 中的条件记忆（一）",
+    "account": "硅基纪元生存指南",
+    "url": "https://mp.weixin.qq.com/s/msix2h2OqM0Z4npTUpZv8w",
+    "published_at": "2026-12-19 15:55:15+08:00",
+    "note": "正文开头不出现公众号、作者、日期和原文链接，这些信息只放在参考资料。"
+  },
+  "first_hand_sources": [
+    {
+      "name": "Engram paper",
+      "url": "https://arxiv.org/abs/2601.07372"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash technical report",
+      "url": "https://arxiv.org/abs/2609.19969"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash Hugging Face",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash"
+    },
+    {
+      "name": "Engram GitHub",
+      "url": "https://github.com/deepseek-ai/Engram"
+    },
+    {
+      "name": "vLLM Engram docs",
+      "url": "https://github.com/vllm-project/vllm/blob/main/docs/features/engram.md"
+    },
+    {
+      "name": "SGLang Engram docs",
+      "url": "https://docs.sglang.io/docs/advanced_features/engram"
+    },
+    {
+      "name": "mHC paper",
+      "url": "https://arxiv.org/abs/2512.24880"
+    }
+  ],
+  "images": [
+    {
+      "file": "images/fig01.png",
+      "bytes": 483144,
+      "sha256": "bfcde1db074a10532cfc26d38fc968db83726cfd163dea589dfcca70fd2cf6d1",
+      "mime": "image/png",
+      "caption": "图 1　以「往返」为例：2/3/4-gram 各查 8 个桶，共 24 行；投影出 4 个 Key 和 1 个共享 Value，再按 4 路残差分别门控注入。主干为 40 层，Engram 1 在 Block 1 前，Engram 2 在 Block 14 前。"
+    },
+    {
+      "file": "images/fig02.png",
+      "bytes": 48245,
+      "sha256": "4a82fdf7bf1c25cbcc0eaa59c07d6a226c8156c67d5998c57495686f74393683",
+      "mime": "image/png",
+      "caption": "图 2　论文图 7 的门控可视化。颜色越深，门控越大。高亮集中在固定搭配和实体名称的收尾 token 上。论文该实验的 N-gram 上限为 3；V4.1 使用到 4-gram，门控位置仍应按「片段收尾」理解。"
+    },
+    {
+      "file": "images/fig03.png",
+      "bytes": 70902,
+      "sha256": "50b3053da760716502aeb945bd04a6bb04bfcff127f9b345ad9e33e9c393d919",
+      "mime": "image/png",
+      "caption": "图 3　论文图 6。关掉 Engram 后，事实类任务掉得最狠，阅读理解相对稳住。这是 Engram-27B 上的消融，用来解释模块分工，不能直接当成 V4.1-Flash 的线上精度。"
+    },
+    {
+      "file": "images/fig04.png",
+      "bytes": 247798,
+      "sha256": "d8e3d885018e09f67f6c77dc0b2bb9f5bc644dc525ce6549cdca100713b09a64",
+      "mime": "image/png",
+      "caption": "图 5　两个 Engram 的 24 个行号在主干开始前就算好。表在主机内存时，Engram 1 的行要在 Block 0 算完前取到；Engram 2 的行在 Block 13 算完前取到即可。"
+    },
+    {
+      "file": "images/fig05.png",
+      "bytes": 574656,
+      "sha256": "43dc53d14eea27b96addb3a958dfbe8eb46b494f9c2dc3897b592b6cb6097d7f",
+      "mime": "image/png",
+      "caption": "图 4　Engram 1 的真实乘数和第一张表的真实桶行数。压缩 ID 是示意值。2-gram 哈希对桶 1 取余得到行 5830983；桶 2 行数只多 22，余数和起始行号都变了，落到行 21531179。"
+    },
+    {
+      "file": "images/fig06.png",
+      "bytes": 405244,
+      "sha256": "0b5c777a7a4222fa97ecde252ef23ba243f724b4f7ab628614ff8144aeb715df",
+      "mime": "image/png",
+      "caption": "图 6　第一张表按行号切成 8 段。图中只画出 24 个行号里的 6 个。2-gram 桶 1 落在进程 0，桶 8 落在进程 2，同一片段的多行会跨进程。"
+    }
+  ],
+  "gif_count": 0,
+  "formula_note": "原文公式主要以正文和配图呈现，无独立 GIF。",
+  "offline": true
+}

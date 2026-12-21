@@ -1,0 +1,84 @@
+{
+  "title": "推理技术洞察｜mHC：DeepSeek-V4 把残差流加宽之后，推理侧真正要付的代价",
+  "generated_at": "2026-12-20 19:40:34",
+  "primary_article": {
+    "title": "mHC：DeepSeek-V4 的流形约束超连接",
+    "account": "硅基纪元生存指南",
+    "url": "https://mp.weixin.qq.com/s/hFx-w8Yv2v0nB7M7w1SSWw",
+    "published_at": "2026-08-09 18:45:11+08:00",
+    "note": "正文开头不出现公众号、作者、日期和原文链接，这些信息只放在参考资料。"
+  },
+  "first_hand_sources": [
+    {
+      "name": "mHC paper",
+      "url": "https://arxiv.org/abs/2512.24880"
+    },
+    {
+      "name": "Hyper-Connections paper",
+      "url": "https://arxiv.org/abs/2409.19606"
+    },
+    {
+      "name": "DeepSeek-V4 technical report",
+      "url": "https://arxiv.org/abs/2606.19348"
+    },
+    {
+      "name": "DeepSeek-V4-Flash Hugging Face",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash"
+    },
+    {
+      "name": "DeepSeek-V4-Pro Hugging Face",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro"
+    },
+    {
+      "name": "mHC residual stream analysis",
+      "url": "https://arxiv.org/abs/2609.05309"
+    }
+  ],
+  "images": [
+    {
+      "file": "images/fig01.png",
+      "bytes": 264463,
+      "sha256": "2cfe1e2383d2b95b484d27fce60c9ef446f5d2c907df63485eba26f2b99665ce",
+      "mime": "image/png",
+      "caption": "图 1　左：传统单流残差，每层 1 条进、1 条出。右：HC/mHC 多流，V4 实际为 4 条；子层内部仍是单流计算，层间有 4 条通路。"
+    },
+    {
+      "file": "images/fig02.png",
+      "bytes": 359542,
+      "sha256": "7abe9508ecfcb95fb5a3fc70b24fee79d18d42f82abb8493215126b61e256277",
+      "mime": "image/png",
+      "caption": "图 2　mHC 模块数据流。pre 负责多流坍缩，post 负责单流扩展，comb 负责旧多流的跨流重组。"
+    },
+    {
+      "file": "images/fig03.png",
+      "bytes": 534627,
+      "sha256": "6e2caaa4fd5d6b8235340ba269cc2b0d0cbbea49173bc399ad695f0687975602",
+      "mime": "image/png",
+      "caption": "图 3　完整前向。紫色框是 mHC 的多流处理，绿色框是多流残差合并；attn/mlp 始终只看见单流。Flash 为 43 层，Pro 为 61 层。"
+    },
+    {
+      "file": "images/fig04.png",
+      "bytes": 347045,
+      "sha256": "dc2a64ff1343c40a43ea4befea40928046d34eaf4d8d5a314c15b93899516ba3",
+      "mime": "image/png",
+      "caption": "图 4　三组 logits 的激活方式。pre 走 sigmoid 门控，post 走 2·sigmoid，comb 先 softmax 再进入 20 次 Sinkhorn。"
+    },
+    {
+      "file": "images/fig05.png",
+      "bytes": 153395,
+      "sha256": "16885fea28760f7ed1093dc073b183cceaaff91ff33ec60789e5e67891e43aec",
+      "mime": "image/png",
+      "caption": "图 5　3×3 示例。softmax 后行和为 1、列和不为 1；交替归一后偏离幅度逐轮缩小。"
+    },
+    {
+      "file": "images/fig06.png",
+      "bytes": 305099,
+      "sha256": "78da91efa42bf8ef7f31ed1eaf1fcf8747ec72e37ed44f1a84c46bd905c9e4fe",
+      "mime": "image/png",
+      "caption": "图 6　comb 从 logits 到近似双随机矩阵的完整链路。实现里因分母加 ε、迭代次数有限，行和列和只是接近 1。"
+    }
+  ],
+  "gif_count": 0,
+  "formula_note": "原文公式主要以正文和配图呈现，无独立 GIF。",
+  "offline": true
+}
