@@ -84,7 +84,6 @@ GE 的 PatternFusionPass 在编译期识别出 `MatMul+Add+GELU` 和 `MatMul+Add
 
 **融合带来的收益**：算子数 5→2，中间 Tensor 4→1，Kernel launch 5→2，HBM 读写 9→2。融合算子在 NPU 内部连续执行，中间结果留在片上缓存（如 L1/L0），不落地到 HBM。
 
----
 
 #### 2、ACLGraph 重放：执行方式从“逐算子调度”变成“整图一次播放”
 
@@ -136,7 +135,6 @@ Host                                      Device
 
 **关键区别**：重放阶段，Host 只发起**一次** `replay()` 调用，整个执行序列在设备侧连续跑完，**消除了每个算子各自的 launch 与同步开销**。这就是 **vLLM 静态图执行模式**在昇腾上的落地方式。
 
----
 
 #### 3、两层优化叠加后的整体效果
 
@@ -182,7 +180,10 @@ Host                                      Device
 
 ---
 
-## 一、三者分别是什么
+第二轮学习时20261222总结，主要是加入了superkernel/megakernel.
+
+
+## 一、算子融合/图优化/superkernel三者分别是什么
 
 ### 1.1 算子融合（Operator Fusion）
 
@@ -251,7 +252,6 @@ enable_super_kernel    → 在静态 kernel + ACLGraph 之上做 Super Kernel
 | 是否改计算实现 | 基本不改，子 kernel 仍是原来的实现 | 手写一个大融合算子 |
 | 典型入口 | `enable_super_kernel` | `enable_fused_mc2` 等 |
 
----
 
 ## 二、三者关系（结论先说）
 
@@ -269,8 +269,6 @@ flowchart TB
   D --> E["静态 kernel：按固定 shape 编译"]
   E --> F["Super Kernel：Device 把可融合段收成一次 launch"]
 ```
-
----
 
 ## 三、示例计算图（同一层 Transformer decode）
 
@@ -406,8 +404,6 @@ Device:
 | 图优化 + ACLGraph | 节点接近融合后 | 一次 replay | 仍是多个 kernel / task | 原地化、去拷贝、图捕获 |
 | Super Kernel | 对外 1 个大核 | 仍一次 replay | 可融合段一次 launch | 二进制级打包子 kernel |
 
----
-
 ## 四、常见理解纠偏
 
 ### 4.1 “算子融合是不是图优化？”
@@ -478,7 +474,6 @@ Decode、小 batch 时每个 kernel 本身很短，这些空隙占比会更大�
 | ACLGraph | Host 逐 kernel 下发 |
 | Super Kernel | Device 上多 kernel 之间的调度、等待、算子头开销 |
 
----
 
 ## 五、叠加过程（同一条链路逐步叠）
 
@@ -522,8 +517,6 @@ Device:
 
 > **先改图上的算子，再改 Host 怎么提交，最后改 Device 怎么把剩下的 kernel 捆起来跑。**
 
----
-
 ## 六、参考入口（vLLM Ascend）
 
 | 主题 | 位置 |
@@ -535,3 +528,127 @@ Device:
 | ACLGraph + Super Kernel 调用 | `vllm-ascend/vllm_ascend/compilation/acl_graph.py` |
 | 编译配置项 | `ascend_compilation_config`：`enable_npugraph_ex` / `enable_static_kernel` / `enable_super_kernel` |
 | CANN Super Kernel 原理 | 昇腾文档：SuperKernel Principles / TorchNPU SuperKernel Fusion |
+
+
+
+---
+第三轮学习20261223 学习和参考文章：[拆解 GPU Megakernel 性能神话：为什么重叠收益经常被高估与低估](https://mp.weixin.qq.com/s/xRQY6XOAbV4OyzuJ9AHskg)
+
+### 文章信息
+
+| 项 | 内容 |
+|---|---|
+| 原文 | [拆解 GPU Megakernel 性能神话：为什么重叠收益经常被高估与低估](https://mp.weixin.qq.com/s/xRQY6XOAbV4OyzuJ9AHskg) |
+| 论文 | *Understanding GPU Megakernels: Why Residency Can Mislead*（UCSD / RadixArk，[arXiv:2611.00495](https://arxiv.org/abs/2611.00495)） |
+| 平台 | H100；基准含 ThunderKittens、VDCores |
+| 核心论断 | **CTA 驻留会双向误导对有效重叠机会的判断**——既会低估分离内核潜力，也会高估 Megakernel 收益 |
+
+---
+
+### 1. Megakernel 是什么
+
+**Megakernel（大内核）**：把多个算子放进**同一个持久化 GPU grid**，让 CTA 跨算子常驻运行。
+
+相对「每个算子一个独立 kernel」：
+
+- 避免重复 kernel 启动
+- 可在当前算子未完成时预取后继权重
+- 可联合调度多个就绪任务
+
+常见路线：ThunderKittens（静态驻留解释器）、VDCores（内存核与计算核解耦）、MPK（动态分发就绪任务）。
+
+> 注意：Megakernel ≠ 传统「两个小算子融成一个算子」。表面都是「一个大 kernel」，但核心是**执行组织（持久化 / 跨算子调度）**，不是单纯减少 HBM 写回。
+
+#### 与昇腾 Super Kernel 的区别（复习）
+
+| | Megakernel（本文 / GPU 语境） | Super Kernel（昇腾） |
+|---|---|---|
+| 本质 | 持久化大内核执行组织 | 二进制级多 kernel 打包 |
+| 是否改算子实现 | 常伴随重写 / 解释器式子指令 | 基本不改，子 kernel 仍是原实现 |
+| 关键点 | CTA 常驻、跨算子预取、联合调度 | 减 Device task 调度空隙与算子头开销 |
+
+---
+
+### 2. 文章要回答的问题
+
+端到端对比常把三件事混在一起：
+
+1. 算子实现本身更优
+2. 同步协议更松（甚至不正确）
+3. 持久化执行组织本身
+
+本文用**控制变量**：算子代码、寄存器 / 共享内存占用不变，只改执行组织，回答：
+
+> Megakernel 哪些收益不可替代？哪些可用分离内核 + 现有 CUDA 特性复现？
+
+---
+
+### 3. 关键结论（四条）
+
+#### 3.1 启动重叠：PDL 几乎就能复现
+
+| 方案 | 相对「有序持久化」TK 基准 |
+|---|---|
+| 标准 CUDA Graph 分离内核 | 慢约 **98.1 µs** |
+| 仅 PDL（启动重叠） | 基本追平 |
+| PDL + 早期权重加载 | 快约 **60.9 µs（约 5.7%）** |
+
+**PDL（Programmatic Dependent Launch）**：生产者尚未完全结束时就可启动后继；后继可先做初始化 / 预取，消费依赖数据前再 `griddepcontrol.wait`。
+
+机制是「滚动尾部」：不同 SM 上 CTA 退出时间交错，空出来的 SM 上后继 CTA 先进入准备，不必同 SM 共存。
+
+> 启示：不要一上来就做整网 Megakernel；先用 CUDA Graph + PDL。
+
+#### 3.2 持久化预取更大，但正确同步会吃掉优势
+
+- 持久化预取绝对收益更大（文中约 114.8 µs vs 分离 61.5 µs）
+- 但有解释器 / 分发开销；加上正确 release-acquire 后，同步成本上升（有预取时有序化约 +73.5 µs）
+- 许多「Megakernel 很快」的结果依赖**松弛同步**，存在脏读风险，不可直接当真
+
+同步要点：仅 volatile 轮询不够；需要 GPU 作用域 release（如 `MEMBAR.ALL.GPU`）+ acquire（如 `CCTL.IVALL`）。预取流量越大，release 往往越贵。
+
+#### 3.3 真正壁垒：整 CTA 资源准入
+
+预取往往只需少量共享内存页，但分离内核后继必须拿到**完整 CTA** 才能启动。
+
+- 持久化 CTA：可用自己已持有的空闲页提前加载权重
+- 分离 + PDL：寄存器 / 共享内存被前驱占满时，后继进不去
+
+缩小 CTA 让两算子共存？单点可能变快，整步延迟常变差（挤占后续算子资源）。理想方向是硬件支持更细粒度资源接口（部分准入、按阶段释放），而不是把所有算子塞进一个大内核。
+
+#### 3.4 联合调度：共驻 ≠ 收益
+
+共驻不创造资源，只有用上**瓶颈资源的空闲容量**才有净收益。
+
+| 场景 | 结论 |
+|---|---|
+| GEMM + AllReduce 重叠 | 48 点中多数融合更慢；预留通信 SM 若导致波次 1→2，常得不偿失 |
+| 波次尾部填充 | 需有足够就绪 tile，且负载非带宽饱和；H100 约 32 SM 即可打出 ~95% 带宽 |
+| 常驻 worker 利用率 | 文中路径上大量时间在等依赖（约 25%–40% 在干活），「常驻多」≠「并行度高」 |
+
+---
+
+### 4. 实践准则（可落地）
+
+1. **预取与同步联合调优**：算净收益时必须开正确内存序；只看预取、不管 release 成本会高估。
+2. **提前准入做全链路核算**：为早进后继而缩小当前 CTA，可能拖慢整条链。
+3. **预留 SM 前先查波次边界**：通信预留导致主任务多一波，阶跃损失常大于重叠收益；对比时两边各自调到最优。
+
+务实顺序：
+
+```text
+CUDA Graph（消 Host） → PDL（跨 kernel 早期准备） → 正确同步下再调预取
+                                        ↓
+                         仍不够，再评估是否值得上 Megakernel
+```
+
+---
+
+### 5. 一句话收束
+
+- Megakernel = **持久化执行组织**，不是普通算子融合。
+- 启动重叠多半可用 **PDL + 分离内核** 拿到；持久化的独特处主要在更强预取，但正确同步与运行时开销会抵消。
+- 真正缺的是**细粒度跨 kernel 资源复用**；Megakernel 是当前硬件能力下的过渡方案，不是终点。
+- 对照前文：算子融合省访存；ACLGraph / CUDA Graph 省 Host；Super Kernel 省 Device 多 task 空隙；Megakernel 追求跨算子常驻与重叠——层次不同，勿混用名词。
+
+
