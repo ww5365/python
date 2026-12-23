@@ -68,8 +68,6 @@ Stream S:
 ```
 
 
-
-
 ## prefill和decoder
 
 ### GEMM vs. GEMV
@@ -382,4 +380,5 @@ Host                                      Device
 
 两者叠加，既让**每个任务本身更高效**（融合、少搬数据），又让**任务之间的调度开销几乎归零**（整图重放）。这就是图执行优化在编译期与运行期两个层面协同带来的收益。
 
-> 思考：ACLGraph：捕获一次后续整图重放，主要收益点？消除了重放阶段 Host 侧逐算子的 Python 调度、Kernel launch 下发、host-device 同步和动态内存分配等一整串开销，让设备侧执行序列以一次调用连续跑完
+> 感知1：ACLGraph：捕获一次后续整图重放，主要收益点？消除了重放阶段 Host 侧逐算子的 Python 调度、Kernel launch 下发、host-device 同步和动态内存分配等一整串开销，让设备侧执行序列以一次调用连续跑完
+> 感知2：优化有两个阶段，编译期GE + 运行期ACLGraph
