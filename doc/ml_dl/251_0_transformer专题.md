@@ -147,10 +147,13 @@ DSv41架构：
 
 9. 视频解读，还是比较高质量的 [DeepSeek-V4.1-Flash 为什么能加快模型推理？理解 Causal Encoder-Decoder（CED） 架构](https://www.bilibili.com/video/BV1FVYk6gEZ1/?spm_id_from=333.1387.favlist.content.click&vd_source=ff1d5f0f1a1b50dc5fc0b20e64d1bba6) 
 
-hw 内部：[hw-内部-松鼠会-DeepSeek V4.1 Flash 模型结构、特性与部署-已打印ppt](https://2012labs.XX.com/#/spark/lab/1334346547864350720/detail)  12月的记事中可以找到材料
+10. hw 内部：[hw-内部-松鼠会-DeepSeek V4.1 Flash 模型结构、特性与部署-已打印ppt](https://2012labs.XX.com/#/spark/lab/1334346547864350720/detail)  12月的记事中可以找到材料
+
+
 
 
 megakernel:
 
-[一个程序跑完 92 层：Megakernel 如何把几百次启动合并成一次](https://mp.weixin.qq.com/s/Ws-FusF-O5IXnbFEE20TbQ)
-[拆解 GPU Megakernel 性能神话：为什么重叠收益经常被高估与低估](https://mp.weixin.qq.com/s/xRQY6XOAbV4OyzuJ9AHskg)
+[一个程序跑完 92 层：Megakernel 如何把几百次启动合并成一次](https://mp.weixin.qq.com/s/Ws-FusF-O5IXnbFEE20TbQ) 质量高
+[拆解 GPU Megakernel 性能神话：为什么重叠收益经常被高估与低估](https://mp.weixin.qq.com/s/xRQY6XOAbV4OyzuJ9AHskg) 
+[整网性能优化10%+！DeepSeek-V4.1-Flash 的 Megakernel 融合实践](https://mp.weixin.qq.com/s/eBnl3RVeQhBEICBNTpHVWw) 昇腾cann官方文章

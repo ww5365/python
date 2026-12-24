@@ -1,0 +1,77 @@
+{
+  "title": "推理技术洞察｜CSA2 与 CED：DeepSeek-V4.1 把长上下文注意力拆成短窗、跨层复用和半网 Prefill",
+  "generated_at": "2026-12-23 18:35:57",
+  "primary_article": {
+    "title": "DeepSeek-V4.1 的注意力机制（第一篇）",
+    "account": "硅基纪元生存指南",
+    "url": "https://mp.weixin.qq.com/s/QzftZMu9uO0h-xwHXLrdvg",
+    "published_at": "2026-11-20 19:48:12+08:00",
+    "note": "正文开头不出现公众号、作者、日期和原文链接，这些信息只放在参考资料。"
+  },
+  "first_hand_sources": [
+    {
+      "name": "DeepSeek-V4.1-Flash technical report",
+      "url": "https://arxiv.org/abs/2609.19969"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash Hugging Face",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash config.json",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/main/config.json"
+    },
+    {
+      "name": "DeepSeek-V4.1-Flash reference inference",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/main/inference/model.py"
+    },
+    {
+      "name": "DeepInfer",
+      "url": "https://github.com/deepseek-ai/DeepInfer"
+    },
+    {
+      "name": "DeepSeek-V4 technical report",
+      "url": "https://arxiv.org/abs/2606.19348"
+    }
+  ],
+  "images": [
+    {
+      "file": "images/fig01.png",
+      "bytes": 372755,
+      "sha256": "d8ade82793952e79e51ce939e717b2a3b625db8e7fb5d7ffef8fd4d6656afd1a",
+      "mime": "image/png",
+      "caption": "图 1　左：V4.0-Flash，短窗之外 CSA 与 HCA 交替，Indexer key 另从 hidden states 压缩。右：V4.1-Flash，压缩只剩 CSA2，Indexer key 由压缩 KV 投影，压缩 KV 可跨层复用。开头两层仍是纯短窗。"
+    },
+    {
+      "file": "images/fig02.png",
+      "bytes": 549598,
+      "sha256": "3af05e6350783bda28e23d512a975c461c2eca350fb62d3369c7f039ce58e6fe",
+      "mime": "image/png",
+      "caption": "图 2　左：V4.0-Flash 主干 43 层，压缩层 CSA/HCA 交替，末尾 1 层 MTP。右：V4.1-Flash 主干 40 层，开头两层短窗，编码器其余层压缩比 2，解码器压缩比 1，末尾 3 层 DSpark 不计入主干。"
+    },
+    {
+      "file": "images/fig03.png",
+      "bytes": 699816,
+      "sha256": "f74b30183bc09efcaf6c5c337ff8cb5a70b11fa86c168abd4ccd4e87ee6c4256",
+      "mime": "image/png",
+      "caption": "图 3　左：传统编码器双向、解码器因果，并带独立交叉注意力。右：CED 的 40 层都是因果注意力。压缩 KV ①②③ 分别由第 2、8、14 层自算，第 3–7、9–13、15–19 层复用；④ 由第 20 层从编码器输出投影，第 21–39 层复用这份全局 KV。"
+    },
+    {
+      "file": "images/fig04.png",
+      "bytes": 741769,
+      "sha256": "89ddf59c4ca547ff2eed7596425a07b78a516aef0f32d8e0073bc63ad7d30a42",
+      "mime": "image/png",
+      "caption": "图 4　上图：编码器 0–19 层对全部 S 个位置计算；第 20 层用全部位置投影全局 KV ④，注意力和 MoE 只算最后 128 个位置；第 21–39 层也只算这 128 个位置。下图：重放段里越靠前的 query，短窗缺口越大；每个 query 仍能从完整的 ④ 里取 512 条压缩 KV。"
+    },
+    {
+      "file": "images/fig05.png",
+      "bytes": 867550,
+      "sha256": "690695b28822e7af23873b949ca70caf3b22ea44027efeaad384dda6789a58b9",
+      "mime": "image/png",
+      "caption": "图 5　hidden=5120，64 个 query 头，每头 512 维。Q 走 LoRA 降到 1280 再升维；短窗 KV 为单头 512 维，K 与 V 共享；压缩分支含 Compressor 与 Indexer。两路 KV 拼接后进入带 sink 的注意力，再对输出末尾 64 维做 RoPE 反旋转，最后 8 组 LoRA 投回 5120。"
+    }
+  ],
+  "gif_count": 0,
+  "formula_note": "原文公式主要以正文和配图呈现，无独立 GIF。",
+  "offline": true
+}

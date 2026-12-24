@@ -1,0 +1,100 @@
+{
+  "title": "推理技术洞察｜Megakernel：Decode 真正要收的，是启动空泡、跨算子预取和执行边界",
+  "generated_at": "2026-12-23 18:46:31",
+  "primary_article": {
+    "title": "一个程序跑完 92 层：Megakernel 如何把几百次启动合并成一次",
+    "account": "老许漫谈AIInfra",
+    "url": "https://mp.weixin.qq.com/s/Ws-FusF-O5IXnbFEE20TbQ",
+    "published_at": "2026-10-24 07:10+08:00",
+    "note": "正文开头不出现公众号、作者、日期和原文链接，这些信息只放在参考资料。"
+  },
+  "first_hand_sources": [
+    {
+      "name": "Hazy Research Look Ma, No Bubbles",
+      "url": "https://hazyresearch.stanford.edu/blog/2025-05-27-no-bubbles"
+    },
+    {
+      "name": "HazyResearch/Megakernels",
+      "url": "https://github.com/HazyResearch/Megakernels"
+    },
+    {
+      "name": "MPK paper",
+      "url": "https://arxiv.org/abs/2512.22219"
+    },
+    {
+      "name": "MPK project page",
+      "url": "https://catalyst.cs.cmu.edu/projects/mpk.html"
+    },
+    {
+      "name": "Inferact TPU megakernels blog",
+      "url": "https://inferact.ai/blog/tpu-megakernels"
+    },
+    {
+      "name": "Inferact/tpu-megakernels",
+      "url": "https://github.com/Inferact/tpu-megakernels"
+    },
+    {
+      "name": "vLLM Kimi K3 megakernel blog",
+      "url": "https://vllm.ai/blog/2026-10-16-kimi-k3-megakernel"
+    },
+    {
+      "name": "VDCores paper",
+      "url": "https://arxiv.org/abs/2605.03190"
+    },
+    {
+      "name": "Understanding GPU Megakernels",
+      "url": "https://arxiv.org/abs/2611.00495"
+    },
+    {
+      "name": "Inspur SD200 Ultra announcement",
+      "url": "https://www.ieisystem.com/about/news/23425.html"
+    }
+  ],
+  "images": [
+    {
+      "file": "images/fig01.png",
+      "bytes": 2071647,
+      "sha256": "9e390c80ba87a12fa83ed7dcac43209a117aa074541f3f451316618acd113e43",
+      "mime": "image/png",
+      "caption": "图 1　公开解读文章的总览图。图中并列了斯坦福、Inferact、NVIDIA CentML 和浪潮超节点的成绩。这些数字口径不同，后文按一手材料拆开，不把它们当成同一基准上的横向排名。"
+    },
+    {
+      "file": "images/fig02.png",
+      "bytes": 1767061,
+      "sha256": "22f5491fab7eb737d6cb336a237309578995ed9478be4e986f98bc13d8b6a449",
+      "mime": "image/png",
+      "caption": "图 2　左：小算子串行执行，启动、收尾和访存等待把 SM 空出来。右：多卡之间频繁通信，若同步点过粗，一张卡算完也要等其他卡。这张图是机制示意，不是某次实测波形。"
+    },
+    {
+      "file": "images/fig03.png",
+      "bytes": 1761822,
+      "sha256": "7f7aae354ade49bd960eb1c32672fc92e26dce6d20a9124ca9f66049a8458249",
+      "mime": "image/png",
+      "caption": "图 3　上：传统「一个算子一个 kernel」。下：在一个 megakernel 内按依赖重排加载、计算和输出。图是公开解读的示意，对应的一手机制是 Hazy 的 instruction-interpreter，以及 MPK 的 SM 级 t Graph。"
+    },
+    {
+      "file": "images/fig04.png",
+      "bytes": 1874309,
+      "sha256": "593a012b7993c0d9d2f89977528efaa7ab6b06c679108f620d38037a314e97da",
+      "mime": "image/png",
+      "caption": "图 4　上：每层独立启动、计算、退出。下：一次启动后常驻，层间改走设备侧同步。图中「92 层」对应 Kimi K3 的公开实现口径；Hazy 的学术原型是 Llama-1B 的 16 层前向，不是同一模型。"
+    },
+    {
+      "file": "images/fig05.png",
+      "bytes": 2018099,
+      "sha256": "533c5bc2a040aa9454c267a33322130c32306b83e2a1ecdeffec0de3d527f8a5",
+      "mime": "image/png",
+      "caption": "图 5　上：计算和搬运串行，中间留下空泡。下：同一时间段内边算边搬。右侧的 0.69 µs 和 AllReduce 降低 3.5 倍，来自浪潮 SD200 Ultra 发布材料，属于超节点互连优化，不是 megakernel 单独贡献。"
+    },
+    {
+      "file": "images/fig06.png",
+      "bytes": 1833884,
+      "sha256": "997acba558ccba4cac765aa08678112fd40acb36437714766cb3d02104db478a",
+      "mime": "image/png",
+      "caption": "图 6　左：MPK 一类编译器把高层描述收成面向特定硬件的巨内核。右：模型在环，按画像、生成、跑测、迭代改融合策略。后者对应浪潮公开材料里的「K3 优化 K3」，以及 NVIDIA 博客里的 agent-assisted kernel 开发。"
+    }
+  ],
+  "gif_count": 0,
+  "formula_note": "原文以机制示意图为主，无独立公式图和 GIF。",
+  "offline": true
+}

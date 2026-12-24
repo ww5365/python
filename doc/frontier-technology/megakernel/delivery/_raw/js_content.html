@@ -1,0 +1,209 @@
+<section style="max-width:680px;margin:0 auto;padding:0 16px;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Hiragino Sans GB&#39;,&#39;Noto Sans CJK SC&#39;,&#39;Noto Sans SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;color:#333;line-height:1.8;"><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">📖 阅读时间：约 13 分钟</span></p><section style="background:#f8f9fa;border-radius:8px;padding:16px 20px;margin:12px 0 20px 0;"><p style="font-size:15px;font-weight:bold;color:#1a73e8;margin:0 0 10px 0;font-family:&#39;-apple-system&#39;, &#39;PingFang SC&#39;, &#39;Hiragino Sans GB&#39;, &#39;Noto Sans CJK SC&#39;, &#39;Noto Sans SC&#39;, &#39;微软雅黑&#39;, &#39;Microsoft YaHei&#39;, sans-serif;"><span leaf="">📋 本文目录</span></p><p style="font-size:14px;color:#333;margin:4px 0;line-height:1.8;"><span leaf="">一、背景：一场悄悄打响的"Token 速度战"</span></p><p style="font-size:14px;color:#333;margin:4px 0;line-height:1.8;"><span leaf="">二、痛点：每一次"启动"，都是一次昂贵的叫醒服务</span></p><p style="font-size:13px;color:#555;margin:2px 0;line-height:1.8;padding-left:24px;"><span leaf="">第一堵墙：算子之间的"访存空泡"</span></p><p style="font-size:13px;color:#555;margin:2px 0;line-height:1.8;padding-left:24px;"><span leaf="">第二堵墙：跨卡通信的"等待墙"</span></p><p style="font-size:13px;color:#555;margin:2px 0;line-height:1.8;padding-left:24px;"><span leaf="">为什么这个痛点今天才"疼"，传统融合又为什么不够</span></p><p style="font-size:14px;color:#333;margin:4px 0;line-height:1.8;"><span leaf="">三、具体如何实现：四个关键设计，把"几百趟"变成"一趟"</span></p><p style="font-size:13px;color:#555;margin:2px 0;line-height:1.8;padding-left:24px;"><span leaf="">3.1 融图为一：先"看透"整个模型，再把计算重排进一张总图</span></p><p style="font-size:13px;color:#555;margin:2px 0;line-height:1.8;padding-left:24px;"><span leaf="">3.2 一次启动，全程驻留：把"叫醒"次数降到最小</span></p><p style="font-size:13px;color:#555;margin:2px 0;line-height:1.8;padding-left:24px;"><span leaf="">3.3 消除空泡与等待墙：让计算和搬运彻底重叠起来</span></p><p style="font-size:13px;color:#555;margin:2px 0;line-height:1.8;padding-left:24px;"><span leaf="">3.4 让 AI 自己写 MegaKernel：从手工攒件到自动生成</span></p><p style="font-size:14px;color:#333;margin:4px 0;line-height:1.8;"><span leaf="">四、效果与边界：把数字和适用场景摆清楚</span></p></section><section nodeleaf=""><mp-common-mpaudio class="js_editor_audio res_iframe js_uneditable custom_select_card" data-pluginname="insertaudio" name="MegaKernel巨内核-播客.mp3" author="老许漫谈AIInfra" src="/cgi-bin/readtemplate?t=tmpl/audio_tmpl&amp;name=MegaKernel%E5%B7%A8%E5%86%85%E6%A0%B8-%E6%92%AD%E5%AE%A2.mp3&amp;play_length=6%E5%88%86%E9%92%9F" isaac2="1" low_size="746.63" source_size="746.6" high_size="1534.92" play_length="392000" data-trans_state="1" data-verify_state="3" voice_encode_fileid="MzYzOTAyMzU3OF8yMjQ3NDkxNDE4"></mp-common-mpaudio></section><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">当我们抱怨大模型"回话慢"时，第一反应往往是"芯片算力不够"。但真正卡住速度的，常常不是算力，而是芯片在</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">反复被叫醒、反复等搬运</span></strong><span leaf="">上空耗掉的时间。2025 年以来，一个叫&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">MegaKernel（巨内核）</span></strong><span leaf="">&nbsp;的思路，正在从斯坦福的实验室一路烧到英伟达、谷歌 TPU 和国产超节点上：把一个模型几百次的内核启动，合并成</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">一次</span></strong><span leaf="">。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">这篇文章只干一件事：把 MegaKernel 到底是什么、为什么非它不可、具体怎么实现，一层层讲清楚。我们会先铺背景，再讲痛点，最后用四个关键设计拆开它的内部机制。</span></p><section style="background:#1a73e8;border-radius:6px;margin:28px 0 12px 0;padding:10px 16px;"><p style="font-size:20px;font-weight:bold;color:#ffffff;margin:0;"><span style="color:#ffffff;font-weight:bold;"><span leaf="">一、背景：一场悄悄打响的"Token 速度战"</span></span></p></section><figure style="margin:16px 0;text-align:center;"><span leaf=""><img alt="MegaKernel 背景：全球同时打响的 Token 速度竞赛" class="rich_pages wxw-img" data-aistatus="1" data-ratio="0.562962962962963" data-src="https://mmbiz.qpic.cn/sz_mmbiz_png/8bQpc14UAHwfKK5jNqVZxqCHCV0WMlsiaAKayliaHatXibVpzOBP0kPPNILxaSZN1UZLMWicFm6OdwTcqk1EwicF6fVB3WgxEHrPGATc85DNLJko/640?from=appmsg" data-w="1080" style="max-width:100%;border-radius:6px;display:block;margin:0 auto;"></span><figcaption style="font-size:13px;color:#666;margin-top:6px;"><span leaf="">MegaKernel 背景：全球同时打响的 Token 速度竞赛</span></figcaption></figure><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">先看一组摆在一起就很说明问题的数字。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">过去大家比拼的是"规模"——超节点堆多少颗芯片、显存多大、能装下多少参数。但从 2025 年下半年开始，行业评估算力的焦点悄悄换成了"</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">速度</span></strong><span leaf="">"：同样的模型、同样的硬件，谁能让每个用户每秒多吐几十个 Token，谁就赢。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">围绕 2.8 万亿参数的 Kimi K3（一个每 token 只激活 896 个专家里 16 个、支持 100 万上下文的 MoE 大模型），几家顶尖团队几乎在同一时间交出了成绩单：</span></p><ul style="margin:12px 0;padding-left:20px;" class="list-paddingleft-1"><li style="font-size:15px;line-height:1.8;color:#333;margin-bottom:4px;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">硅谷 Inferact</span></strong><section><span leaf="">（vLLM 原班人马创办）9 月下旬开源了面向谷歌 TPU 的&nbsp;</span><code style="background:#f0f4ff;padding:1px 5px;border-radius:3px;font-size:14px;color:#d63384;font-family:monospace;"><span leaf="">tpu-megakernels</span></code><span leaf="">，用 16 颗 TPU v7 把整个 Kimi K3 装进一个 kernel，配合 DSpark 投机解码，低并发解码跑到&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">709 tokens/s</span></strong><span leaf="">，反超英伟达 GB200 基准（452 tokens/s）约 57%（据</span><span style="color:#1a73e8;text-decoration:underline;word-break:break-all;"><span leaf="">网易科技等报道</span></span><span leaf="">）。</span></section></li><li style="font-size:15px;line-height:1.8;color:#333;margin-bottom:4px;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">英伟达 CentML</span></strong><section><span leaf="">&nbsp;的工程师 Benjamin 用一段&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">1.2 万行 CuTe DSL</span></strong><span leaf="">&nbsp;写成的解码专用 Megakernel，在相同 GB300 NVL72 硬件上把 Kimi K3 推到&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">423 tok/s/user，提升 1.68 倍</span></strong><span leaf="">，被 SemiAnalysis 称为"AI 辅助生成高级计算内核的未来方向"（据</span><span style="color:#1a73e8;text-decoration:underline;word-break:break-all;"><span leaf="">钛媒体综合 SemiAnalysis 披露</span></span><span leaf="">）。</span></section></li><li style="font-size:15px;line-height:1.8;color:#333;margin-bottom:4px;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">浪潮信息</span></strong><section><span leaf="">&nbsp;在 2026 人工智能计算大会上发布元脑 SD200 Ultra 超节点，单机紧耦合 128 颗本土 AI 芯片，原生跑 2.8 万亿参数 Kimi K3，单 Token 生成时延首次压到&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">5.85 毫秒（≈170 tokens/s）</span></strong><span leaf="">，约为国产超节点平均水平的 5 倍。它把对应的技术叫"</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">超级算子</span></strong><span leaf="">"。</span></section></li></ul><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">一边是硅谷的"巨内核"，一边是国内的"超级算子"，连英伟达都在自家 GPU 上亲自下场——名字各不相同，思路却是</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">同一个</span></strong><span leaf="">。</span></p><section style="border-left:4px solid #1a73e8;background:#f0f4ff;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0;"><p style="margin:6px 0;font-size:15px;color:#444;line-height:1.7;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">一句话</span></strong><span leaf="">：MegaKernel 的本质不是让芯片算得更快，而是让芯片</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">少被叫醒、少等搬运，一次把活干完</span></strong><span leaf="">。</span></p></section><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">而这股潮流真正的源头，要追溯到 2025 年 5 月斯坦福 Hazy Research 那篇著名的博客《Look Ma, No Bubbles!》——他们第一次把一个完整模型的前向过程，整个塞进一个 kernel 里。要理解他们为什么这么干，得先搞清楚："一个程序跑完整个模型"这件事，为什么过去做不到、今天又为什么非做不可。</span></p><section style="background:#1a73e8;border-radius:6px;margin:28px 0 12px 0;padding:10px 16px;"><p style="font-size:20px;font-weight:bold;color:#ffffff;margin:0;"><span style="color:#ffffff;font-weight:bold;"><span leaf="">二、痛点：每一次"启动"，都是一次昂贵的叫醒服务</span></span></p></section><figure style="margin:16px 0;text-align:center;"><span leaf=""><img alt="为什么需要 MegaKernel：访存空泡与跨卡等待墙两堵墙" class="rich_pages wxw-img" data-aistatus="1" data-ratio="0.6666666666666666" data-src="https://mmbiz.qpic.cn/mmbiz_png/8bQpc14UAHwJsScXndhZIViaXzCxHI90dtqullB4CwwGuvaVx44aaaGpgxrvMYoQWMp9AoyAwYjNicYQv4AtrbuCxXzWoibg4I6gTAxgsicTLPY/640?from=appmsg" data-w="1080" style="max-width:100%;border-radius:6px;display:block;margin:0 auto;"></span><figcaption style="font-size:13px;color:#666;margin-top:6px;"><span leaf="">为什么需要 MegaKernel：访存空泡与跨卡等待墙两堵墙</span></figcaption></figure><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">要理解 MegaKernel 为什么重要，得先看清大模型推理慢在哪。一个反直觉的事实是：</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">解码阶段（Decode）是访存受限（memory-bound）的</span></strong><span leaf="">——芯片的计算单元大部分时间不是在算，而是在</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">等数据从显存搬过来</span></strong><span leaf="">。单纯堆芯片，并不能让模型按比例跑得更快，真正的瓶颈是数据搬运效率。具体卡在两个地方。</span></p><section style="border-left:4px solid #1a73e8;padding-left:10px;margin:20px 0 8px 0;"><p style="font-size:17px;font-weight:bold;color:#1a73e8;margin:0;"><span style="color:#1a73e8;font-weight:bold;"><span leaf="">第一堵墙：算子之间的"访存空泡"</span></span></p></section><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">大模型推理时，每一层都要做一堆计算：注意力、前馈网络、归一化、旋转位置编码……每个步骤在 GPU 上对应一个"算子（kernel）"——一段需要 GPU 执行的小程序。几十层、上百层堆下来，生成</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">一个</span></strong><span leaf="">&nbsp;Token 就要依次发射</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">几百个算子</span></strong><span leaf="">。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">每个算子执行前后，GPU 都要经历"启动—收尾"：CPU 把指令发给 GPU，GPU 算完、把结果写回显存，再启动下一个。斯坦福团队实测，在 H100 上，即便用 CUDA Graph 把启动开销压到极致，单次启动仍要约&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">1.3 微秒</span></strong><span leaf="">（普通 CUDA stream 是 2.1 微秒）——这段时间 GPU 什么有用的事都没干（据&nbsp;</span><span style="color:#1a73e8;text-decoration:underline;word-break:break-all;"><span leaf="">Hazy Research《Look Ma, No Bubbles!》</span></span><span leaf="">）。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">更隐蔽的浪费有两处：一是 kernel 严格串行，下一个必须等上一个的所有线程块全部结束，于是收尾时大量流多处理器（SM）空转——比如一个用了 512 个线程块的算子，在只有 148 个 SM 的芯片上，收尾阶段会空出几十个 SM；二是启动下一个算子后，还得等权重和激活值加载完才能开算，这几千个周期里芯片又在干等。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">这些碎片拼起来，就是斯坦福说的"</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">内存流水线空泡（memory pipeline bubbles）</span></strong><span leaf="">"。结果触目惊心：vLLM、SGLang 这类主流引擎跑单序列小模型时，</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">最多只用到 H100 一半的显存带宽</span></strong><span leaf="">。就像一趟公交车每站都停，起步、刹车、开门、关门，真正在路上跑的时间反而少得可怜。</span></p><section style="border-left:4px solid #1a73e8;padding-left:10px;margin:20px 0 8px 0;"><p style="font-size:17px;font-weight:bold;color:#1a73e8;margin:0;"><span style="color:#1a73e8;font-weight:bold;"><span leaf="">第二堵墙：跨卡通信的"等待墙"</span></span></p></section><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">Kimi K3 这种 2.8 万亿参数的模型单卡根本装不下，必须跨卡切分。每解码一个 Token，被路由选中的专家就要在芯片之间高频通信——大规模推理时，跨 GPU 的数据交换每秒高达数十万次。如果每次交换都要 CPU 绕一圈调度、再走网络中转，就会反复触发同步阻塞（Barrier），让大量算力在"等隔壁算完"中白白流失。</span></p><section style="border-left:4px solid #1a73e8;background:#f0f4ff;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0;"><p style="margin:6px 0;font-size:15px;color:#444;line-height:1.7;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">要点</span></strong><span leaf="">：推理慢的真正原因不是"算力不够"，而是"</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">启动太频繁 + 搬运太慢</span></strong><span leaf="">"——算子间的访存空泡，加上跨卡通信的等待墙。</span></p></section><section style="border-left:4px solid #1a73e8;padding-left:10px;margin:20px 0 8px 0;"><p style="font-size:17px;font-weight:bold;color:#1a73e8;margin:0;"><span style="color:#1a73e8;font-weight:bold;"><span leaf="">为什么这个痛点今天才"疼"，传统融合又为什么不够</span></span></p></section><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">这两堵墙一直都在，为什么现在才成了头号矛盾？因为三条曲线同时陡峭了起来：模型参数从 DeepSeek R1 的 6710 亿涨到 Kimi K3 的&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">2.8 万亿</span></strong><span leaf="">，还在向 10 万亿演进；中国日均 Token 调用量已突破&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">500 万亿</span></strong><span leaf="">，较 2024 年初增长约 5000 倍；Agent 任务动辄上百轮对话，上下文从 1-2 万 Token 膨胀到 30-40 万，带宽压力陡增。信通院数据显示，2025 年国内智算供应约 38 亿卡时，实际只用掉 14 亿卡时，</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">利用率仅 36%</span></strong><span leaf="">——问题不是卡不够，而是同样的投入产不出多少可用 Token。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">"把算子合并"并不是新鲜事，FlashAttention 就是靠融合把注意力压进一次内核访存。但传统融合更像"手工组装"：针对单个热点算子，由工程师逐一手写优化。面对 92 层、几百个算子、还有 MoE 路由的复杂组合，手工逐个写、逐个调，工作量爆炸，而且</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">模型一换代，全部白干</span></strong><span leaf="">。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">于是 MegaKernel 给出了一个更狠的思路：</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">别一个个组了，直接把整栋楼当成一层来盖</span></strong><span leaf="">。</span></p><section style="background:#1a73e8;border-radius:6px;margin:28px 0 12px 0;padding:10px 16px;"><p style="font-size:20px;font-weight:bold;color:#ffffff;margin:0;"><span style="color:#ffffff;font-weight:bold;"><span leaf="">三、具体如何实现：四个关键设计，把"几百趟"变成"一趟"</span></span></p></section><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">MegaKernel 不是一招鲜，而是四个环环相扣的设计。下面逐个拆开。</span></p><section style="border-left:4px solid #1a73e8;padding-left:10px;margin:20px 0 8px 0;"><p style="font-size:17px;font-weight:bold;color:#1a73e8;margin:0;"><span style="color:#1a73e8;font-weight:bold;"><span leaf="">3.1 融图为一：先"看透"整个模型，再把计算重排进一张总图</span></span></p></section><figure style="margin:16px 0;text-align:center;"><span leaf=""><img alt="融图为一：把几百个算子的计算图重排成一张施工总图" class="rich_pages wxw-img" data-aistatus="1" data-ratio="0.6666666666666666" data-src="https://mmbiz.qpic.cn/sz_mmbiz_png/8bQpc14UAHxsAPrEToPelwic4KTzhyrMnBvNtbtGBlibXPduIfTP2hrpXu5VwsHBgE2MbQxW8Z8UpuWyMBemUmBP14dQ34K2wEyM9DflklJiao/640?from=appmsg" data-w="1080" style="max-width:100%;border-radius:6px;display:block;margin:0 auto;"></span><figcaption style="font-size:13px;color:#666;margin-top:6px;"><span leaf="">融图为一：把几百个算子的计算图重排成一张施工总图</span></figcaption></figure><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">写 MegaKernel 的第一步，是把整个模型的计算图"看透"：哪些算子串行、哪些能并行、哪些数据复算一次就能一路传到底。传统框架按"一个算子一个 kernel"来切，边界粗糙；MegaKernel 要做的，是在</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">更细的粒度</span></strong><span leaf="">上重新规划这张图。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">斯坦福的做法是把前向过程拆成一条条"</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">指令（instruction）</span></strong><span leaf="">"，再用一个常驻的"</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">解释器（interpreter）</span></strong><span leaf="">"去执行——这套 instruction-interpreter 抽象，让几百个算子的边界被彻底抹平。CMU 的 Mirage Persistent Kernel（MPK）则更进一步，引入了</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">SM 级计算图</span></strong><span leaf="">：在流多处理器这个粒度上捕捉数据依赖，从而让编译器能做跨算子的软件流水线、细粒度 overlap 这些过去做不到的优化（据&nbsp;</span><span style="color:#1a73e8;text-decoration:underline;word-break:break-all;"><span leaf="">MPK 论文 arXiv:2512.22219</span></span><span leaf="">）。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">落到国产实践上，浪潮在 SD200 Ultra 上的做法，是把 Kimi K3 的 KDA、Gated MLA、MoE 等基础算子这些"邻居"，重写成一个</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">边通信、边计算的大算子</span></strong><span leaf="">——几百个算子的活儿，一个算子干完。</span></p><section style="border-left:4px solid #1a73e8;background:#f0f4ff;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0;"><p style="margin:6px 0;font-size:15px;color:#444;line-height:1.7;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">要点</span></strong><span leaf="">：融合的前提是"看透依赖"。只有先把计算图在 SM 级别重排清楚，才谈得上把几百个 kernel 塞进一个。</span></p></section><section style="border-left:4px solid #1a73e8;padding-left:10px;margin:20px 0 8px 0;"><p style="font-size:17px;font-weight:bold;color:#1a73e8;margin:0;"><span style="color:#1a73e8;font-weight:bold;"><span leaf="">3.2 一次启动，全程驻留：把"叫醒"次数降到最小</span></span></p></section><figure style="margin:16px 0;text-align:center;"><span leaf=""><img alt="一次启动全程驻留：从第一层到最后一层，计算单元保持常热" class="rich_pages wxw-img" data-aistatus="1" data-ratio="0.6666666666666666" data-src="https://mmbiz.qpic.cn/sz_mmbiz_png/8bQpc14UAHzXDNYW4PZMYQcEoK0fUqibrNgQ2ItibAKNP62LrnmBU3qCjrzMLicBugibv2GmziavLvbf5qsM9FsqVzejxB87EyvQYCiaEGcscO7d0/640?from=appmsg" data-w="1080" style="max-width:100%;border-radius:6px;display:block;margin:0 auto;"></span><figcaption style="font-size:13px;color:#666;margin-top:6px;"><span leaf="">一次启动全程驻留：从第一层到最后一层，计算单元保持常热</span></figcaption></figure><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">这是 MegaKernel 最核心的一招：</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">持久化内核（persistent kernel）</span></strong><span leaf="">。不再"一层一启动"，而是启动一个 kernel 后，让它在整个前向过程里</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">常驻 GPU 不退出</span></strong><span leaf="">，从第一层一路算到最后一层。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">斯坦福把这招用在 Llama-1B 上：整座前向过程融进单个 megakernel，H100 的显存带宽利用率从不到 50% 拉到&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">78%</span></strong><span leaf="">，比 vLLM/SGLang 快&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">1.5 倍以上</span></strong><span leaf="">，做出了当时已知最低延迟的 Llama-1B 前向。Inferact 的 TPU 版本则是把"垂直切分"做到极致——不横向切数据，而是把 92 层整个装进一个 kernel 程序，从头到尾计算单元保持"热"状态，不再反复冷启动，这才在 16 颗 TPU 上跑出 709 tokens/s。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">实现上有个硬骨头：kernel 常驻后，层与层之间的同步不能再靠 CPU 回合（那正是开销的来源），得改用</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">设备端的协作组同步</span></strong><span leaf="">（如 CUDA 的 cooperative grid sync），让线程块之间自己发信号、自己触发下一层。这件事很难，稍有不慎就是死锁或竞态——这也是 MegaKernel 门槛高的原因之一。</span></p><section style="border-left:4px solid #1a73e8;background:#f0f4ff;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0;"><p style="margin:6px 0;font-size:15px;color:#444;line-height:1.7;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">一句话</span></strong><span leaf="">：把启动开销摊薄到"一整次大计算"里，吞吐自然就上去了——瓶颈从来不在算力，而在启动。</span></p></section><section style="border-left:4px solid #1a73e8;padding-left:10px;margin:20px 0 8px 0;"><p style="font-size:17px;font-weight:bold;color:#1a73e8;margin:0;"><span style="color:#1a73e8;font-weight:bold;"><span leaf="">3.3 消除空泡与等待墙：让计算和搬运彻底重叠起来</span></span></p></section><figure style="margin:16px 0;text-align:center;"><span leaf=""><img alt="消除空泡：细粒度流水线让计算与数据搬运彻底重叠" class="rich_pages wxw-img" data-aistatus="1" data-ratio="0.6666666666666666" data-src="https://mmbiz.qpic.cn/mmbiz_png/8bQpc14UAHzxeVUEC7AqK8KcplOWAiaTofCP8sQlHqxEZcHxsVzoSExF5wuSxN5SR8QlgenSFQR2r6L9kDDI8qfDciaH0icPldEj6nUkAVjEPk/640?from=appmsg" data-w="1080" style="max-width:100%;border-radius:6px;display:block;margin:0 auto;"></span><figcaption style="font-size:13px;color:#666;margin-top:6px;"><span leaf="">消除空泡：细粒度流水线让计算与数据搬运彻底重叠</span></figcaption></figure><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">光是"不退出"还不够，还要让 GPU&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">一刻不停地干有用的活</span></strong><span leaf="">。MegaKernel 在一个 kernel 内部重新编排任务，让"加载下一层权重"和"计算这一层"</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">同时发生</span></strong><span leaf="">，把前面说的访存空泡填满。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">MPK 靠 SM 级任务图做</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">去中心化调度</span></strong><span leaf="">：每个 SM 自己领任务、自己判断依赖是否就绪，不用等整个前序 kernel 结束，从而实现细粒度的计算-通信 overlap。这也是它能把端到端延迟降低&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">1.2 到 6.7 倍</span></strong><span leaf="">的关键。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">对付第二堵墙——跨卡通信——国产超节点给出了硬件层面的答案。浪潮 SD200 Ultra 在基于本土 AI 芯片的超节点上首次实现&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">GPU 显存直连</span></strong><span leaf="">：用刘军的说法，以前跨卡通信"像串门要找物业开门条，现在把物业省了，直接串门"。效果是跨芯片访问时延压到&nbsp;</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">0.69 微秒，AllReduce 通信时间降低 3.5 倍</span></strong><span leaf="">。当通信本身足够快、又能和计算重叠，等待墙自然就塌了。</span></p><section style="border-left:4px solid #1a73e8;background:#f0f4ff;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0;"><p style="margin:6px 0;font-size:15px;color:#444;line-height:1.7;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">要点</span></strong><span leaf="">：MegaKernel 把"算完再搬、搬完再算"的串行节奏，改成了"边算边搬"的流水线——空泡被填满，等待墙被重叠掉。</span></p></section><section style="border-left:4px solid #1a73e8;padding-left:10px;margin:20px 0 8px 0;"><p style="font-size:17px;font-weight:bold;color:#1a73e8;margin:0;"><span style="color:#1a73e8;font-weight:bold;"><span leaf="">3.4 让 AI 自己写 MegaKernel：从手工攒件到自动生成</span></span></p></section><figure style="margin:16px 0;text-align:center;"><span leaf=""><img alt="让 AI 自己写算子：编译器自动生成 + 模型在环调优" class="rich_pages wxw-img" data-aistatus="1" data-ratio="0.6666666666666666" data-src="https://mmbiz.qpic.cn/mmbiz_png/8bQpc14UAHyYRcf6MjqK8PdpqafMmylZwPJnESOFlgjeto2FqjgLHBwPVlPicFpEgJnl8DibVPACRpJ2xP8w8m2Q98PVLJ3ibRzMwZibhgo44uA/640?from=appmsg" data-w="1080" style="max-width:100%;border-radius:6px;display:block;margin:0 auto;"></span><figcaption style="font-size:13px;color:#666;margin-top:6px;"><span leaf="">让 AI 自己写算子：编译器自动生成 + 模型在环调优</span></figcaption></figure><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">前面三招威力巨大，但有个现实问题：手写一个几百层融合、还要处理设备端同步的 MegaKernel，难度极高、还难以跨模型复用。所以这股潮流最有意思的转向是——</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">让机器自己来写</span></strong><span leaf="">。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">这里有两条路线。一条是</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">编译器自动生成</span></strong><span leaf="">：CMU 的 MPK 就是第一个把"多 GPU 推理自动转成单 megakernel"的编译器+运行时，你只要写几十行 Python 定义输入输出，它就能把 HuggingFace 上的模型（如 Qwen3-8B）编译成一个巨内核，省掉了手写 CUDA 的全部苦功。后来 WukLab 的 VDCores 用 5 条计算指令 + 23 条访存指令的组合，比 MPK 还少 67% 代码、快 12%，把这条路走得更干净。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">另一条是</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">让大模型参与算子生成与调优</span></strong><span leaf="">。英伟达 CentML 那段 1.2 万行的 CuTe DSL Megakernel，本身就是 AI 辅助生成的产物，被视为"AI 写高级计算内核"的风向标。浪潮的工程师则采用"模型在环"：人定目标、划路径，让 Kimi K3 自己在芯片上跑测试、再迭代，反复打磨出最合适的大算子。SGLang 核心贡献者张晓雨也观察到，推理优化正从"单点算子加速"走向"系统协同"，甚至让 Agent 参与算子生成与调优。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">为什么偏偏现在可行？因为</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">模型收敛了</span></strong><span leaf="">。过去模型五花八门，"一个模型一套算子"意味着每次都要重写，投入产出不划算；如今头部模型就那么几个、C 端用量足够大，"一个模型一套算子"就从亏本买卖变成了值得的重投入。研发逻辑随之翻转：</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">从"工程适配模型"，变成了"模型反哺工程"</span></strong><span leaf="">。</span></p><section style="border-left:4px solid #1a73e8;background:#f0f4ff;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0;"><p style="margin:6px 0;font-size:15px;color:#444;line-height:1.7;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">一句话</span></strong><span leaf="">：MegaKernel 的终局，不是让某个工程师写得更快，而是让编译器和模型</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">自己</span></strong><span leaf="">把整座模型编译成一次计算。</span></p></section><section style="background:#1a73e8;border-radius:6px;margin:28px 0 12px 0;padding:10px 16px;"><p style="font-size:20px;font-weight:bold;color:#ffffff;margin:0;"><span style="color:#ffffff;font-weight:bold;"><span leaf="">四、效果与边界：把数字和适用场景摆清楚</span></span></p></section><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><span leaf="">把这一轮各家的成绩摆在一起，MegaKernel 的价值一目了然：</span></p><ul style="margin:12px 0;padding-left:20px;" class="list-paddingleft-1"><li style="font-size:15px;line-height:1.8;color:#333;margin-bottom:4px;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">斯坦福 Hazy Research（学术源头）</span></strong><section><span leaf="">：Llama-1B 整个前向塞进 1 个 kernel，H100 带宽利用率 78%，比 vLLM/SGLang 快 1.5 倍以上；</span></section></li><li style="font-size:15px;line-height:1.8;color:#333;margin-bottom:4px;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">Inferact（TPU）</span></strong><section><span leaf="">：92 层塞进 1 个程序，16 颗 TPU v7 跑出 709 tok/s，较 GB200 基准快约 57%；</span></section></li><li style="font-size:15px;line-height:1.8;color:#333;margin-bottom:4px;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">英伟达 CentML（GPU）</span></strong><section><span leaf="">：1.2 万行 CuTe DSL Megakernel，Kimi K3 达 423 tok/s/user，同硬件提升 1.68 倍；</span></section></li><li style="font-size:15px;line-height:1.8;color:#333;margin-bottom:4px;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">CMU MPK（自动编译器）</span></strong><section><span leaf="">：几十行 Python 把 HF 模型编译成巨内核，端到端延迟降低 1.2~6.7 倍；</span></section></li><li style="font-size:15px;line-height:1.8;color:#333;margin-bottom:4px;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">浪潮 SD200 Ultra（本土超节点）</span></strong><section><span leaf="">：算子数降至 1/10、性能提升 3 倍以上，单 Token 时延 5.85ms（≈170 tok/s），跨芯片访问 0.69μs、AllReduce 降 3.5 倍。</span></section></li></ul><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">适合什么场景？</span></strong><span leaf="">&nbsp;头部模型确定、用户量大、追求单用户低并发速度与 Token 成本的场景——超节点、Agent 服务、推理云都是最大受益者。</span></p><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">不适合什么场景？</span></strong><span leaf="">&nbsp;模型频繁换代、要同时伺候十几个小模型的小团队——重写（哪怕是自动编译）的收益摊不开，传统的轻量融合已经够用。不过随着 MPK 这类自动编译器成熟，这条"不适合"的边界正在被快速推后。</span></p><section style="border-left:4px solid #1a73e8;background:#f0f4ff;padding:12px 18px;margin:16px 0;border-radius:0 8px 8px 0;"><p style="margin:6px 0;font-size:15px;color:#444;line-height:1.7;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">对工程师的意义</span></strong><span leaf="">：MegaKernel 提醒我们，推理优化的下一站不是把某个算子做快 10%，而是</span><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">重新定义"一次计算"的边界</span></strong><span leaf="">——把整个模型当成一个算子来设计。谁先学会"让编译器和模型自己写巨内核"，谁就握住了下一轮推理效率竞赛的入场券。</span></p></section><p style="font-size:16px;line-height:1.8;color:#333;margin:12px 0;font-family:&#39;-apple-system&#39;,&#39;PingFang SC&#39;,&#39;Microsoft YaHei&#39;,sans-serif;"><strong style="font-weight:bold;color:#1a1a2e;"><span leaf="">参考资料</span></strong><span leaf="">：本文综合自斯坦福 Hazy Research《Look Ma, No Bubbles!》(2025-05)、CMU Mirage Persistent Kernel 论文(arXiv:2512.22219)及项目主页、SemiAnalysis 关于英伟达 CentML 优化 Kimi K3 的披露（经钛媒体等转述）、维科网/网易等对 Inferact 巨内核的报道(2026-09)、浪潮信息元脑 SD200 Ultra 发布会材料，以及数智前线、中国企业家等公开报道。文中不同成绩来自不同测试口径，不宜直接横向相减，倍数关系仅反映各自基准下的相对提升。</span></p><p style="font-size:13px;color:#aaa;text-align:center;margin-top:40px;border-top:1px solid #eee;padding-top:16px;"><span leaf="">「老许漫谈AIInfra」 · 持续关注 AI 基础设施工程实践</span></p></section><p style="display: none;"><mp-style-type data-value="10000"></mp-style-type></p></div>
+          <script type="text/javascript" nonce="328434855" reportloaderror>
+            var first_sceen__time = (+new Date());
+            if ("" == 1 && document.getElementById('js_content')) {
+              document.getElementById('js_content').addEventListener("selectstart",function(e){ e.preventDefault(); });
+            }
+          </script>
+        </div>
+                <script type="text/javascript" nonce="328434855" reportloaderror>
+       
+       
+        if ("0" == 1) {
+          document.addEventListener("keydown",function(e){
+            if ((e.metaKey || e.ctrlKey) && (e.key === 'c' || e.key === 'C' || e.key === 'x' || e.key === 'X' || e.key === 'a' || e.key === 'A')) {
+              if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') { return; }
+              e.preventDefault();
+            }
+          });
+          document.addEventListener("copy",function(e){
+            var sel = window.getSelection();
+            var content = document.getElementById('js_content');
+            if (sel && sel.rangeCount > 0 && content && content.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+              e.preventDefault();
+            }
+          });
+        }
+        </script>
+
+                <div id="js_tags_preview_toast" class="article-tag__error-tips" style="display: none;">预览时标签不可点</div>
+                
+        <div id="content_bottom_area"></div>
+        
+         <div id="font_pannel_area"></div>
+        
+        
+
+        
+                <div id="js_temp_bottom_area" class="rich_media_tool_area">
+          
+<div class="rich_media_tool__wrp">
+    <div class="rich_media_tool">
+    
+                  
+    <div class="rich_media_info weui-flex rich_media_bottom">
+      
+            
+            
+            
+      <span id="js_dislike_btn_skeleton" class="mp_dislike_btn mp_dislike_btn_skeleton">
+        <span class="mp_dislike_btn__icon" aria-hidden="true"></span>
+        <span class="mp_dislike_btn__text">不喜欢</span>
+      </span>
+    </div>
+  </div>
+  </div>
+
+        </div>
+                        
+              </div>
+    </div>
+
+    <div class="rich_media_area_primary sougou" id="sg_tj" style="display:none"></div>
+
+    
+    <div class="rich_media_area_extra">
+      <div class="rich_media_area_extra_inner">
+        
+        <div id="page_bottom_area"></div>
+      </div>
+    </div>
+
+    
+    <div id="js_pc_qr_code" class="qr_code_pc_outer" style="display:none;">
+      <div class="qr_code_pc_inner">
+        <div class="qr_code_pc">
+          <img id="js_pc_qr_code_img" class="qr_code_pc_img">
+          <p>微信扫一扫<br>关注该公众号</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<div id="js_more_wait_nominate_area"></div>
+<div id="js_related_news_flow_area"></div>
+
+
+<div class="wx_network_msg_wrp" id="js_network_msg_wrp"></div>
+
+
+
+<div id="js_ad_control"></div>
+
+
+<div id="audio_panel_area"></div>
+
+
+<div id="js_profile_card_modal"></div>
+
+
+<div class="comment_primary_emotion_panel_wrp" id="js_emotion_panel_pc" style="display: none">
+  <div class="comment_primary_emotion_panel">
+    <ul class="comment_primary_emotion_list_pc" id="js_emotion_list_pc">
+    </ul>
+  </div>
+</div>
+
+
+<div class="weui-dialog__wrp" id="js_alert_panel" style="display:none;">
+  <div class="weui-mask"></div>
+  <div class="weui-dialog">
+    <div class="weui-dialog__bd" id="js_alert_content"></div>
+    <div class="weui-dialog__ft">
+      <a role="button" tabindex="0" class="weui-dialog__btn weui-dialog__btn_default" id="js_alert_confirm">知道了</a>
+    </div>
+  </div>
+</div>
+
+
+<script type="text/javascript" nonce="328434855" reportloaderror>
+  window.img_popup = 1;
+</script>
+<style>.weui-dialog_link{-webkit-transform:translateY(-75%);transform:translateY(-75%)}</style>
+
+
+<div id="js_pc_weapp_code" class="weui-desktop-popover weui-desktop-popover_pos-up-center weui-desktop-popover_img-text weapp_code_popover" style="display: none;">
+  <div class="weui-desktop-popover__inner">
+      <div class="weui-desktop-popover__desc">
+          <img id="js_pc_weapp_code_img">
+          微信扫一扫<br>使用小程序<span id="js_pc_weapp_code_des"></span>
+      </div>
+  </div>
+</div>
+<div id="js_minipro_dialog" class="outer_dialog" role="dialog" aria-modal="true" tabindex="0" aria-labelledby="js_minipro_dialog_head" style="display:none;">
+  <div class="weui-mask"></div>
+  <div class="weui-dialog weui-dialog_link">
+      <div class="weui-dialog__hd">
+          <strong class="weui-dialog__title" id="js_minipro_dialog_head" tabindex="0"></strong>
+      </div>
+      <div class="weui-dialog__bd" id="js_minipro_dialog_body"></div>
+      
+      <div class="weui-dialog__ft">
+          <a role="button" tabindex="0" id="js_minipro_dialog_cancel" class="weui-dialog__btn weui-dialog__btn_default">取消</a>
+          <a role="button" tabindex="0" id="js_minipro_dialog_ok" class="weui-dialog__btn weui-dialog__btn_primary">允许</a>
+      </div>
+  </div>
+</div>
+<div id="js_link_dialog" class="outer_dialog" role="dialog" aria-modal="true" tabindex="0" aria-labelledby="js_link_dialog_body" style="display:none;">
+  <div class="weui-mask"></div>
+  <div class="weui-dialog weui-dialog_link">
+    <div class="weui-dialog__hd">
+      <strong class="weui-dialog__title" id="js_link_dialog_head" tabindex="0"></strong>
+    </div>
+    <div class="weui-dialog__bd" id="js_link_dialog_body" tabindex="0"></div>
+    
+    <div class="weui-dialog__ft">
+      <a role="button" tabindex="0" id="js_link_dialog_cancel" class="weui-dialog__btn weui-dialog__btn_default">取消</a>
+      <a role="button" tabindex="0" id="js_link_dialog_ok" class="weui-dialog__btn weui-dialog__btn_primary">允许</a>
+    </div>
+  </div>
+</div>
+<div id="js_product_dialog" class="outer_dialog" role="dialog" aria-modal="true" tabindex="0" aria-labelledby="js_product_dialog_body" style="display:none;">
+  <div class="weui-mask"></div>
+  <div class="weui-dialog weui-dialog_link">
+    <div class="weui-dialog__hd">
+      <strong class="weui-dialog__title" id="js_product_dialog_head" tabindex="0"></strong>
+    </div>
+    <div class="weui-dialog__bd" id="js_product_dialog_body" tabindex="0"></div>
+    
+    <div class="weui-dialog__ft">
+      <a role="button" tabindex="0" id="js_product_dialog_cancel" class="weui-dialog__btn weui-dialog__btn_default">取消</a>
+      <a role="button" tabindex="0" id="js_product_dialog_ok" class="weui-dialog__btn weui-dialog__btn_primary">允许</a>
+    </div>
+  </div>
+</div>
+
+<div class="analyze_btn_wrap" id="js_analyze_btn" style="display:none">
+  <button class="close-button">×</button>
+  <button class="go-button wx_tap_card js_wx_tap_highlight">分析</button>
+</div>
+
+
+<div class="weui-dialog__wrp jump_wx_qrcode_dialog" id="js_jump_wx_qrcode_dialog" role="dialog" style="display:none;">
+  <div class="weui-mask js_dialog_mask"></div>
+  <div class="weui-dialog">
+    <div class="weui-dialog__hd">
+      <i class="weui-icon-close-thin js_dialog_close"></i>
+      <div class="qrcode-con">
+        <img class="jump_wx_qrcode_img js_qrcode_img" src="" alt="跳转二维码">
+                <div class="jump_author_avatar_con">
+          <img class="jump_author_avatar" src="http://mmbiz.qpic.cn/sz_mmbiz_png/L4HSEexGfVibZyERWkS4y7dhNicEvuvVPeZcmoNAicibhqHeIGzQbTdibd3ebkpnQByvhzA19aDNPq6iasmficZWJnOGw/0?wx_fmt=png" alt="作者头像">
+        </div>
+              </div>
+    </div>
+    <div class="weui-dialog__bd">
+      <p class="jump_wx_qrcode_desc">微信扫一扫可打开此内容，<br>使用完整服务</p>
+    </div>
+  </div>
+</div>
+
+
+  
+  <div id="unlogin_bottom_bar" style="display:none;">
+    <div id="js_article_bottom_bar" class="bottom_bar_wrp js_temp_bottom_bar">
+      <div id="article_bottom_bar_area"></div>
+    </div>
+  

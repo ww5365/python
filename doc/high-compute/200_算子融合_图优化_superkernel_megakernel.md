@@ -532,9 +532,78 @@ Device:
 
 
 ---
-第三轮学习20261223 学习和参考文章：[拆解 GPU Megakernel 性能神话：为什么重叠收益经常被高估与低估](https://mp.weixin.qq.com/s/xRQY6XOAbV4OyzuJ9AHskg)
 
-### 文章信息
+第三轮学习20261223 megakernel
+学习和参考文章：
+[拆解 GPU Megakernel 性能神话：为什么重叠收益经常被高估与低估](https://mp.weixin.qq.com/s/xRQY6XOAbV4OyzuJ9AHskg)
+
+[一个程序跑完 92 层：Megakernel 如何把几百次启动合并成一次](https://mp.weixin.qq.com/s/Ws-FusF-O5IXnbFEE20TbQ)  这篇文章质量很好
+
+## megakernel 
+
+### 文章：一个程序跑完 92 层——Megakernel 如何把几百次启动合并成一次
+
+| 项 | 内容 |
+|---|---|
+| 原文 | [一个程序跑完 92 层：Megakernel 如何把几百次启动合并成一次](https://mp.weixin.qq.com/s/Ws-FusF-O5IXnbFEE20TbQ)（老许漫谈 AIInfra） |
+| 源头 | 斯坦福 Hazy Research《Look Ma, No Bubbles!》(2025-05)；后续含 Inferact TPU、NVIDIA CentML、CMU MPK、浪潮「超级算子」等 |
+| 一句话 | **本质不是让芯片算得更快，而是让芯片少被叫醒、少等搬运，一次把活干完。** |
+
+#### 1. 背景：从「堆规模」到「Token 速度」
+
+行业评估焦点从芯片数量 / 显存，转向同等硬件下每用户每秒能吐多少 Token。围绕 Kimi K3（2.8T MoE）等大模型，各家几乎同时交出「整网塞进一个 kernel」的成绩单：
+
+| 团队 | 做法 | 公开口径（勿直接横向比绝对值） |
+|---|---|---|
+| Inferact（TPU） | `tpu-megakernels`，92 层装进一个程序 | 16×TPU v7，低并发约 709 tok/s |
+| NVIDIA CentML | 约 1.2 万行 CuTe DSL 解码 Megakernel | 同硬件约 1.68×；约 423 tok/s/user |
+| 浪潮 SD200 Ultra | 本土超节点上的「超级算子」 | 单 Token 时延约 5.85 ms（≈170 tok/s） |
+| 斯坦福 Hazy | Llama-1B 整网前向一个 megakernel | H100 带宽利用率约 78%，相对 vLLM/SGLang 约 1.5×+ |
+
+名字不同（巨内核 / Megakernel / 超级算子），思路相同：**把几百次 kernel 启动合并成一次。**
+
+#### 2. 痛点：两堵墙
+
+Decode 常是 **memory-bound**：算力单元大量时间在等数据，而不是在算。
+
+| 墙 | 现象 | 代价 |
+|---|---|---|
+| **访存空泡** | 每层几十个算子，生成一个 Token 要发射几百次 kernel；即使 CUDA Graph，H100 单次启动仍约 µs 级；收尾阶段大量 SM 空转；下一算子还要等权重 / 激活加载 | 小 batch 下 vLLM/SGLang 往往只用到约一半显存带宽 |
+| **跨卡等待墙** | MoE / TP 跨卡交换极频繁；每次同步若走 Host 调度 + Barrier，算力在「等隔壁」中空耗 | 通信与计算串行，等待被放大 |
+
+传统融合（如 FlashAttention）仍是**手工针对热点算子**；面对 92 层 + MoE 路由，手写不可扩展。MegaKernel 的思路是：**别一个个组了，把整栋楼当成一层来盖。**
+
+#### 3. 四个关键设计
+
+| 设计 | 做什么 | 代表 |
+|---|---|---|
+| **融图为一** | 先看透整网依赖，在更细粒度（甚至 SM 级）重排计算图，抹平「一算子一 kernel」边界 | Hazy 的 instruction-interpreter；CMU MPK 的 SM 级计算图 |
+| **一次启动、全程驻留** | Persistent kernel：启动一次后常驻，从第 1 层跑到最后一层；层间同步改走设备端协作组，不再靠 CPU 回合 | Llama-1B 整网 megakernel；Inferact「垂直切分」92 层 |
+| **算搬重叠** | kernel 内部编排：算本层的同时加载下一层权重；细粒度计算-通信 overlap | MPK 去中心化 SM 调度；超节点显存直连降通信时延 |
+| **自动生成** | 编译器 / AI 辅助写巨内核，降低手写门槛 | MPK：几十行 Python → HF 模型巨内核；CentML AI 辅助 CuTe；浪潮「模型在环」调优 |
+
+门槛：设备端同步稍有不慎就是死锁 / 竞态；这是工程难度所在。
+
+#### 4. 效果与边界
+
+**适合：** 头部模型固定、用量大、追求单用户低并发延迟 / Token 成本（超节点、Agent、推理云）。
+
+**不太适合（边界在后移）：** 模型频繁换代、同时伺候很多小模型——重写 / 编译摊不开；轻量融合往往够用。自动编译器成熟后，这条边界会后移。
+
+**对工程师的意义：** 下一站不是把某个算子再快 10%，而是重新定义「一次计算」的边界——把整个模型当成一个算子来设计。
+
+#### 5. 与前文对照（便于记忆）
+
+```text
+算子融合     → 少写 HBM、少几个小 kernel
+图 / ACLGraph → 少 Host 逐次下发
+Super Kernel → Device 上多 task 调度空隙变小（昇腾二进制打包）
+Megakernel   → 持久化：整层/整网一次启动 + 算搬重叠（本文主线）
+```
+
+
+
+### 文章：拆解 GPU Megakernel 性能神话——重叠收益为何被高估与低估
 
 | 项 | 内容 |
 |---|---|
@@ -542,8 +611,6 @@ Device:
 | 论文 | *Understanding GPU Megakernels: Why Residency Can Mislead*（UCSD / RadixArk，[arXiv:2611.00495](https://arxiv.org/abs/2611.00495)） |
 | 平台 | H100；基准含 ThunderKittens、VDCores |
 | 核心论断 | **CTA 驻留会双向误导对有效重叠机会的判断**——既会低估分离内核潜力，也会高估 Megakernel 收益 |
-
----
 
 ### 1. Megakernel 是什么
 
@@ -567,7 +634,6 @@ Device:
 | 是否改算子实现 | 常伴随重写 / 解释器式子指令 | 基本不改，子 kernel 仍是原实现 |
 | 关键点 | CTA 常驻、跨算子预取、联合调度 | 减 Device task 调度空隙与算子头开销 |
 
----
 
 ### 2. 文章要回答的问题
 
@@ -580,8 +646,6 @@ Device:
 本文用**控制变量**：算子代码、寄存器 / 共享内存占用不变，只改执行组织，回答：
 
 > Megakernel 哪些收益不可替代？哪些可用分离内核 + 现有 CUDA 特性复现？
-
----
 
 ### 3. 关键结论（四条）
 
@@ -626,7 +690,6 @@ Device:
 | 波次尾部填充 | 需有足够就绪 tile，且负载非带宽饱和；H100 约 32 SM 即可打出 ~95% 带宽 |
 | 常驻 worker 利用率 | 文中路径上大量时间在等依赖（约 25%–40% 在干活），「常驻多」≠「并行度高」 |
 
----
 
 ### 4. 实践准则（可落地）
 
@@ -642,13 +705,15 @@ CUDA Graph（消 Host） → PDL（跨 kernel 早期准备） → 正确同步�
                          仍不够，再评估是否值得上 Megakernel
 ```
 
----
-
 ### 5. 一句话收束
 
 - Megakernel = **持久化执行组织**，不是普通算子融合。
 - 启动重叠多半可用 **PDL + 分离内核** 拿到；持久化的独特处主要在更强预取，但正确同步与运行时开销会抵消。
 - 真正缺的是**细粒度跨 kernel 资源复用**；Megakernel 是当前硬件能力下的过渡方案，不是终点。
 - 对照前文：算子融合省访存；ACLGraph / CUDA Graph 省 Host；Super Kernel 省 Device 多 task 空隙；Megakernel 追求跨算子常驻与重叠——层次不同，勿混用名词。
+
+---
+
+
 
 
