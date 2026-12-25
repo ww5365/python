@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="x-dns-prefetch-control" content="off">
+    <title>DeepSeek-V4.1-Flash 优化优先级 · vLLM Ascend</title>
+    <style>
+        :root {
+            --ink: #122b38;
+            --body: #354d5b;
+            --muted: #526978;
+            --line: #dce5e9;
+            --accent: #006b63;
+            --paper: #fff;
+            --wash: #f4f8fa;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--wash);
+            color: var(--body);
+            font: 15px/1.65 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+        main { width: min(1380px, 92%); margin: 0 auto; padding: 36px 0; }
+        h1, strong, th { color: var(--ink); }
+        h1 { font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.25; margin: 20px 0 10px; letter-spacing: -.025em; }
+        h1 span { white-space: nowrap; }
+        p { margin: 0; }
+        a { color: var(--accent); text-underline-offset: 3px; }
+        a:hover { color: #00443e; }
+        button, input { font: inherit; }
+        button, summary, label { cursor: pointer; }
+        a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible + span {
+            outline: 3px solid #127ec9;
+            outline-offset: 2px;
+        }
+        .byline, .brand, .filters, .options, .item, .actions { display: flex; align-items: center; }
+        .byline, .filters { justify-content: space-between; }
+        .byline, footer { color: var(--muted); font-size: 14px; }
+        .brand { color: var(--accent); font-weight: 650; gap: 9px; }
+        .brand::after { content: "源码分析"; border-left: 1px solid #bccbd2; padding-left: 12px; margin-left: 3px; color: var(--muted); font-weight: 400; line-height: 1; }
+        .guide { margin: 16px 0 28px; border-left: 3px solid #159085; padding-left: 14px; }
+        .guide summary { color: var(--ink); font-weight: 550; }
+        .guide summary::after { content: "排序依据"; margin-left: 12px; color: var(--accent); font-size: 14px; }
+        .guide[open] summary::after { content: "收起依据"; }
+        .panel { background: var(--paper); border-radius: 14px; border: 1px solid var(--line); }
+        .filters { gap: 16px; padding: 0 22px; flex-wrap: wrap; }
+        .options { gap: 26px; }
+        .options input, .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        .options span { display: flex; align-items: center; gap: 9px; color: var(--muted); }
+        .categories span { padding: 20px 0 17px; border-bottom: 3px solid transparent; font-size: 17px; font-weight: 650; }
+        .categories b { font: 600 13px/22px system-ui, sans-serif; min-width: 22px; text-align: center; background: #edf1f4; border-radius: 8px; }
+        .categories :checked + span { border-color: var(--accent); color: var(--accent); }
+        .categories :checked + span b { background: #daf3ec; }
+        .options label:hover span { color: var(--accent); }
+        .scopes { gap: 2px; padding: 4px; background: #eff3f6; border-radius: 9px; }
+        .scopes span { font-size: 14px; padding: 5px 14px; border-radius: 6px; justify-content: center; }
+        .scopes :checked + span { background: white; color: var(--accent); font-weight: 650; box-shadow: 0 1px 4px #183c5126; }
+        table { width: 100%; border-spacing: 0; table-layout: fixed; text-align: left; font-size: 14px; }
+        th, td { border-top: 1px solid var(--line); padding: 20px 16px; vertical-align: top; }
+        th:first-child { padding-left: 22px; }
+        thead th {
+            background: #f0f5f7;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            padding-block: 11px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        thead th:first-child { width: 23%; }
+        thead th:nth-child(2) { width: 22%; }
+        thead th:nth-child(3) { width: 26%; }
+        thead th:last-child { width: 100px; text-align: center; }
+        tbody:hover, tbody:has([aria-expanded="true"]) { background: #f8fbfb; }
+        .item { gap: 12px; align-items: baseline; }
+        .rank { font: 700 18px/1.4 ui-monospace, monospace; color: var(--accent); }
+        .item strong { display: block; font-size: 16px; line-height: 1.55; }
+        .scope { display: inline-block; font-size: 12px; font-weight: 500; border-radius: 5px; padding: 2px 8px; margin-top: 7px; }
+        [data-scope="model"] .scope { color: #245990; background: #eaf2fc; }
+        [data-scope="scenario"] .scope { color: #895006; background: #fff3dc; }
+        .actions { flex-direction: column; gap: 8px; }
+        .actions button { padding: 3px 9px; color: var(--ink); background: white; border: 1px solid #ccd9df; border-radius: 6px; }
+        .actions button:hover { border-color: var(--accent); color: var(--accent); }
+        .actions button::after, summary::before {
+            content: "";
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border: solid currentColor;
+            border-width: 0 1.5px 1.5px 0;
+            transform: translateY(-3px) rotate(45deg);
+            margin-left: 8px;
+        }
+        .actions button[aria-expanded="true"]::after, details[open] > summary::before { transform: rotate(225deg); }
+        .actions a { text-decoration: none; }
+        .actions a:hover { text-decoration: underline; }
+        .actions a::after { content: " ↗"; }
+        .detail td { background: #f2f9f8; padding: 0 22px; }
+        .notes { padding: 16px 0 20px; max-width: 112ch; line-height: 1.85; overflow-wrap: anywhere; font-size: 15px; }
+        .notes > * + *, li + li { margin-top: 12px; }
+        .guide .notes { padding-bottom: 0; }
+        ul, ol { padding-left: 1.6em; margin: 0; }
+        code { padding: 1px 4px; background: #e6eef1; border-radius: 3px; font-size: .92em; }
+        .reference { margin-top: 24px; }
+        .reference details { padding: 0 22px; }
+        .reference details + details { border-top: 1px solid var(--line); }
+        summary { list-style: none; font-weight: 600; color: var(--ink); }
+        summary::-webkit-details-marker { display: none; }
+        summary::before { float: right; margin: 8px 4px 0 12px; color: var(--accent); }
+        .reference summary { padding: 15px 0; }
+        .reference .notes { padding-top: 0; }
+        footer { padding: 18px 0; }
+        [hidden] { display: none !important; }
+        @media (max-width: 1050px) {
+            main { width: 95%; }
+            th, td { padding: 16px 10px; }
+            th:first-child { padding-left: 14px; }
+            .item { gap: 8px; }
+            .item strong { font-size: 15px; }
+        }
+        @media (max-width: 860px) {
+            main { width: 92%; padding: 22px 0; }
+            .guide { margin-bottom: 20px; }
+            .filters { padding: 0 16px 16px; }
+            table, tbody, tr, tbody th, td { display: block; }
+            thead { display: none; }
+            tbody { border-top: 1px solid var(--line); }
+            tbody tr:first-child { padding: 16px; }
+            tbody th:first-child, td { padding: 0; border: none; }
+            .item strong { display: inline; margin-right: 8px; font-size: 16px; }
+            .scope { margin: 0; }
+            td[data-label] { margin-top: 9px; display: grid; grid-template-columns: 5.5em 1fr; overflow-wrap: anywhere; }
+            td[data-label]::before { content: attr(data-label); color: var(--muted); font-weight: 600; }
+            .actions { flex-direction: row; margin-top: 12px; gap: 22px; }
+            .actions button { padding: 6px 14px; }
+            .detail td, .reference details { padding: 0 16px; }
+        }
+        @media (max-width: 690px) {
+            .guide summary::after { display: block; margin: 6px 0 0; }
+            .filters { display: block; }
+            .scopes { margin-top: 12px; }
+            .scopes label { flex: 1 0 auto; }
+            .scopes span { padding: 7px 3px; font-size: 13px; }
+            .categories span { padding: 14px 0 11px; }
+            .brand::after { display: none; }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <div class="byline">
+            <div class="brand">
+                <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none">
+                    <path d="M1 8 13 2 25 8 13 14Z" fill="currentColor"/>
+                    <path d="m2 13 11 5.5L24 13M2 18l11 5.5L24 18" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+                </svg>
+                vLLM Ascend
+            </div>
+            <time datetime="2026-12-25">2026-12-25</time>
+        </div>
+        <h1>DeepSeek-V4.1-Flash <span>优化优先级</span></h1>
+        <p>框架与模型算子分别按预期收益排序，主要看混部和独立解码的稳态步时、每卡达标产出。未在 NPU 上实测。</p>
+        <details class="guide">
+            <summary>只固定模型先做 F1、F2；等宽 DSpark 解码再试 F3。</summary>
+            <div class="notes">
+                <p><strong>先做 F1 固化注意力组计划，F2 缩短槽位映射，F3 特化等宽 DSpark 输入。</strong> 三处都在目标模型全图回放之前，能分别拿掉重复的 Python 组装、设备端地址转换和小张量提交。只固定模型、不能限制请求类型时，从 F1 和 F2 开始。A3 先试 F2 的坐标转换；950DT 先试 F1；若只负责 A3 的 PCP4 预填充，先做 F6，它有明确的重复调用。若首字主要耗在长输入计算，直接先试 M1；若主要耗在队列，先看文末的准入实验。</p>
+                <p>以下是<strong>相对于各自已有实现</strong>的预期收益排序，主要看混部及独立 D 的稳态步时和每卡达标产出，按覆盖频率、可省的工作量和是否暴露在关键路径判断。不是跑分，也不是按代码行数排序。A5 下文限 950DT。<strong>模型</strong>＝不缩减现有服务语义，可由初始化时的模型与硬件能力派发；<strong>场景</strong>＝还须命中特定部署、批次、后端或采样契约。后者可按步回退，不一定要放弃整个服务的其他能力。</p>
+            </div>
+        </details>
+    </header>
+    <section class="panel" aria-label="优化优先级表">
+        <div class="filters">
+            <div class="options categories" role="radiogroup" aria-label="优化类别">
+                <label><input type="radio" name="category" value="F" autocomplete="off" checked><span>框架 <b>9</b></span></label>
+                <label><input type="radio" name="category" value="M" autocomplete="off"><span>模型与算子 <b>5</b></span></label>
+            </div>
+            <div class="options scopes" role="radiogroup" aria-label="适用条件">
+                <label><input type="radio" name="scope" value="all" autocomplete="off" checked><span>全部条件</span></label>
+                <label><input type="radio" name="scope" value="model" autocomplete="off"><span>只固定模型</span></label>
+                <label><input type="radio" name="scope" value="scenario" autocomplete="off"><span>还需限制场景</span></label>
+            </div>
+        </div>
+        <output class="sr-only" aria-live="polite"></output>
+        <table>
+            <caption class="sr-only">预期收益顺位，筛选后保留原编号</caption>
+            <thead>
+                <tr>
+                    <th scope="col">收益顺位 / 优化项</th>
+                    <th scope="col">适用条件</th>
+                    <th scope="col">改法</th>
+                    <th scope="col">风险与验证</th>
+                    <th scope="col">参考</th>
+                </tr>
+            </thead>
+            <tbody data-category="F" data-scope="model">
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">F1</span>
+                            <div><strong>固化注意力组计划</strong> <span class="scope">只固定模型</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">预填充和解码均可用。950DT 先试；若设备计算已完全掩盖 CPU 耗时，降低优先级。</td>
+                    <td data-label="改法">KV 初始化后预存组、构建器与层绑定。每批只填动态数据，未知组合走原路径。</td>
+                    <td data-label="风险与验证">不可沿用上批元数据或指针。KV 重建或重新捕获图后使计划失效，核对绑定与地址。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="F1 详解" aria-controls="detail-F1" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/attn_utils.py#L375-L448" target="_blank" rel="noopener noreferrer" aria-label="F1 源码：筛选组">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-F1" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><strong>可省的工作：</strong>每步发现注意力组、构造通用对象、重复绑定。高覆盖，P/D；CPU 已完全被设备覆盖时降级。</p>
+                            <p><strong>成本依据。</strong> <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/cache_config.py#L259-L307" target="_blank" rel="noopener noreferrer">缓存布局</a>在初始化已知。每次 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_states/default.py#L715-L785" target="_blank" rel="noopener noreferrer">AscendModelState.prepare_attn</a> 仍进 <code>build_attn_metadata</code>：<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/attn_utils.py#L375-L448" target="_blank" rel="noopener noreferrer">筛选组</a>、<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/attn_utils.py#L482-L560" target="_blank" rel="noopener noreferrer">按非空组造 common、发现 builder 类型</a>、<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/attn_utils.py#L598-L661" target="_blank" rel="noopener noreferrer">按角色构造参数、分发、逐层写字典、flush 及回调</a>。约随组数 G、builder 数 B、绑定名数 L 线性增长，不是每层都跑所有分支。A5 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/device_metadata.py#L198-L249" target="_blank" rel="noopener noreferrer">TargetDeviceMetadata.build</a> 还会重新筛选、按 id 去重 provider、进出上下文。<strong>图内生产核已捕获</strong>；host 仍准备输入，不能再把核算一遍。已有<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/attention/dsa_v41.py#L1347-L1389" target="_blank" rel="noopener noreferrer">请求计数和 batch 共享</a>，<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/attention/dsa_v41.py#L1497-L1530" target="_blank" rel="noopener noreferrer">C2 长度和 RoPE 也共享</a>。</p>
+                            <p><strong>怎么改、怎么拆测。</strong> 在 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L616-L675" target="_blank" rel="noopener noreferrer">KV 初始化及 draft 组过滤完成后</a>，让模型状态拥有不可变的 <code>V41AttnPlan</code>，不是全局缓存。先仅在 target 真实批使用，未识别的组或动态组合走原函数。</p>
+                            <ol>
+                                <li><strong>1a</strong> 预存 <code>(group_id, builder, bound build_metadata, layer_names, role, callbacks)</code> 和有序去重 providers。保留原 <code>AttentionGroup</code> 从缓存管理器块号到算子块号的转换，不直接绕到裸 builder。先仅换遍历，不改输出对象；量 <code>prepare_attn</code> CPU 自身耗时、对象数和每步组数。</li>
+                                <li><strong>1b</strong> 按组布局、target/draft、PCP、图描述符分模板，按步新建或按在途代次复用 common/名称表；只填当步 <code>seq_lens</code>、query、位置、slot、block table、有效行数、idle、replay 边界。批级共享字典<strong>每步重置</strong>。别复用上步的 <code>metadata</code> 值、指针或闭包。KV 重建、图重捕获、恢复后失效。</li>
+                                <li><strong>1c</strong> 仅对已验证的 A5 FULL 计划复用 provider 列表和静态分发；保留上下文、异常清理、任务顺序、依赖和 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/aclgraph_utils.py#L131-L174" target="_blank" rel="noopener noreferrer">动态任务解析</a>。A3、P eager 不省生产核。分别测 1a、1a+b、1a+b+c；看首个有效 kernel 提交是否提前。</li>
+                            </ol>
+                            <p><strong>正确性。</strong> 对同一调度轨迹离线比较各层绑定、共享关系、SWA/长 KV/索引与压缩状态的张量内容、布局及捕获地址契约。覆盖跨档、空副本、前缀重放、取消复用、异常后恢复。不要在活图上双跑会写同一块缓存的 builder。可从<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/tests/ut/worker/test_attn_utils_v2.py#L2580-L2625" target="_blank" rel="noopener noreferrer">已有 capture/slot 测试</a>扩展。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="F" data-scope="model">
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">F2</span>
+                            <div><strong>缩短槽位映射</strong> <span class="scope">只固定模型</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">A3 先试非 PCP 坐标转换；950DT 已有部分批处理，先确认剩余开销。</td>
+                    <td data-label="改法">分桶生成页号、偏移和扁平槽位。短行且 CP=1 时试窄分块，最后评估按脏区清尾。</td>
+                    <td data-label="风险与验证">不能直接清到图档上限。脏区上界不明时全清，检查跨页及大批转小批后的完整缓冲。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="F2 详解" aria-controls="detail-F2" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/block_table.py#L100-L135" target="_blank" rel="noopener noreferrer" aria-label="F2 源码：compute_slot_mappings">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-F2" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><strong>可省的工作：</strong>逐组槽位转换、按最大容量清尾及短行通用寻址。A3 优先；A5 已批处理部分转换，先看剩余 kernel。</p>
+                            <p><strong>成本依据。</strong> 上游 <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/model_runner.py#L1782-L1802" target="_blank" rel="noopener noreferrer">prepare_attn</a> 先 gather 块表再映射 slot；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/patch/worker/patch_block_table.py#L19-L36" target="_blank" rel="noopener noreferrer">插件替换类</a> 的 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/block_table.py#L100-L135" target="_blank" rel="noopener noreferrer">compute_slot_mappings</a> 返回切片，却传底层 <code>shape[1]</code> 给核。令 C 为该存储列数，T 为真实 <code>query_start_loc[num_reqs]</code>，P 为本图 token 档。普通非 PCP 调用无 <code>out</code> 时，<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/ops/triton/block_table/compute_slot_mappings.py#L34-L55" target="_blank" rel="noopener noreferrer">每组末程序</a>写 <code>[T,C)</code> 的 PAD，即逻辑 <code>4G(C−T)</code> 字节；<strong>不是</strong> <code>4G(P−T)</code>，更不是额外 G 次 launch。其余程序使用 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/ops/triton/block_table/compute_slot_mappings.py#L68-L117" target="_blank" rel="noopener noreferrer">1024 宽 tile 和窗口归约/gather</a>，短验证批有效行很少。A3 还经 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/attention/dsa_v41.py#L1409-L1495" target="_blank" rel="noopener noreferrer">_build_cache_slots</a> 做条件、除余、<code>where</code> 和写回；同组同布局已复用。A5 已有 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/ops/triton/packed_cache_slot_mapping.py#L244-L290" target="_blank" rel="noopener noreferrer">packed 批量提交、指针记录与重叠回退</a>。</p>
+                            <p><strong>具体改法，三项独立开关。</strong></p>
+                            <ol>
+                                <li><strong>2a，先做 A3</strong>：对非 PCP V4.1 以组、页面大小、压缩比和有效边界分桶，一次同时写 <code>[page, offset]</code> 和 flat slot；保留通用原始 slot 给其他消费者。先只替代上述张量操作，原始地址生成不动。A5 先记录已合批率，不把这笔收益重复算进去。</li>
+                                <li><strong>2b，两平台短行</strong>：只给已知短 <code>max_query_len</code> 和 CP=1 派发窄 tile，一次处理多条请求或直接读取涉及的页；保留跨页、<code>idx=-1</code>、禁用 slot 的环形组。长 P 沿原核。单测每步设备时长、有效行/程序数、内存读写和额外 JIT 变体。</li>
+                                <li><strong>2c，最后做清尾</strong>：<strong>不可直接把 C 改成 P</strong>，<a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/block_table.py#L275-L284" target="_blank" rel="noopener noreferrer">上游明确存在越过请求范围的消费者</a>。先整表 PAD 初始化；对同一持久缓冲跟踪上次可能写脏上界 H，保证 <code>[H,C)</code> 已为 PAD，本次只补 <code>[T,max(P,H))</code>，下次按所有写者更新 H。跨流、draft 共用、恢复、未知外写、<code>out</code> 或 dummy 不能证明时全清。逻辑可少写 <code>4G·max(0,C−max(P,H))</code> 字节，不能直接换算成延迟。</li>
+                            </ol>
+                            <p><strong>正确性。</strong> <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/block_table.py#L173-L224" target="_blank" rel="noopener noreferrer">上游块表</a>已清脏行和滑窗失效块，不能删除；真实行<a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/block_table.py#L306-L343" target="_blank" rel="noopener noreferrer">按有效块数写</a>，不等于每步全表复制。逐项比较整块缓冲含不可见尾部、跨 127/128/129、奇偶 C2 仅完成组写、旧大批→小批→升档、前缀命中及复用页写保护。参考<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/tests/ut/worker/v2/test_v2_block_table.py#L157-L217" target="_blank" rel="noopener noreferrer">块表 out/重绑测试</a>。2a/2b/2c 各自对原版，再看叠加；若清尾只占极小带宽，保留原安全策略。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="F" data-scope="scenario">
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">F3</span>
+                            <div><strong>特化等宽 DSpark 输入</strong> <span class="scope">还需限制场景</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">纯解码、非自适应、每请求草稿等宽且单 bonus。首版限真实目标批、PCP=DCP=PP=1、匹配的 FULL 档。</td>
+                    <td data-label="改法">复用前缀和模板，合并索引展开、位置计算和填充。仅当 Engram 生产者可捕获时合写回看数据。</td>
+                    <td data-label="风险与验证">有提示词尾补算、混批或草稿缺额时回退。核对拒绝后的计数、有效行、历史和图地址。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="F3 详解" aria-controls="detail-F3" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1092-L1169" target="_blank" rel="noopener noreferrer" aria-label="F3 源码：_prepare_inputs_impl">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-F3" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><strong>可省的工作：</strong>等宽验证重复前缀和、H2D、展开与填充。D 高频；形状多变、混合 P/D 或草稿常缺额时降级。</p>
+                            <p><strong>成本依据。</strong> 上游 <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/model_runner.py#L1490-L1569" target="_blank" rel="noopener noreferrer">gather_batch_req_state</a> 已组织请求顺序、索引和草稿数。插件 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1092-L1169" target="_blank" rel="noopener noreferrer">_prepare_inputs_impl</a> 在有草稿、非自适应路径做两套 CPU 前缀和，三处 <code>async_copy_to_gpu</code>（idx、累计 logits、query 边界），随后 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1212-L1289" target="_blank" rel="noopener noreferrer">展开映射、取位置、合并 token</a>。上游<a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/input_batch.py#L772-L790" target="_blank" rel="noopener noreferrer">展开核每步分配两块输出</a>。这是 O(R+T) 的小操作和提交，不是三次同步。另有 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/engram/model_state.py#L266-L318" target="_blank" rel="noopener noreferrer">Engram 回看与图输入重填</a>，回看核按最大请求数发射。</p>
+                            <p><strong>首版守卫</strong>：真实 target、PCP=DCP=PP=1、非自适应、无 prompt 尾补算、无实际 prefill、每请求恰一新 token 与相同 k 个草稿、单 bonus，且 <code>T=R·(k+1)</code>、描述符与 padded 请求形状一致。先只做常用 FULL 档；不满足走原路。<code>decode_graph_eligible</code> <strong>不能代替</strong> <code>not has_prefill</code>，<a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/input_batch.py#L457-L498" target="_blank" rel="noopener noreferrer">PD 最后一个 prompt token 仍取自原输入</a>。A3 TP4 保留本身词表、专家和 padding 契约。</p>
+                            <ol>
+                                <li><strong>3a</strong> 复用按宽度 <code>w=k+1</code> 的 CPU/设备等差表。真实 <code>cu_num_logits[i]=iw</code>；query 用<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1737-L1774" target="_blank" rel="noopener noreferrer">图档补齐规则</a>，不可把真实 logits 也填到图容量。<code>idx_mapping</code> 随请求重排，继续传。保持图地址，不能只换 Python 引用；先测两次前缀和及对应 H2D 能否被只读模板或一次设备写替代。</li>
+                                <li><strong>3b</strong> 在插件输入准备点，以每行 <code>slot=idx[r]</code>、<code>j∈[0,w)</code> 生成 <code>expanded_idx=slot</code>、<code>local_pos=j</code>、<code>logits_idx=rw+j</code>、<code>pos=corrected_count[slot]+j</code>、<code>seq_len=corrected_count+w</code>、上轮采样与草稿 token。与 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1062-L1067" target="_blank" rel="noopener noreferrer">padding mask</a> 和无效位置清零合并；上界不是拒绝后的精确计数。CPU 仍提供原接口所需字段，图外采样读取结束前不复用输出。</li>
+                                <li><strong>3c</strong> 仅在 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/model.py#L2121-L2140" target="_blank" rel="noopener noreferrer">Engram 可捕获生产者</a> 命中时合写有效数、尾部恒为 T 的独立 query 表及 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/ops/triton/engram_lookback.py#L10-L41" target="_blank" rel="noopener noreferrer">lookback</a>。标明本步已写，避免原 hook 再刷新。没有历史填 −1；不能把注意力的伪请求当历史。eager 仍按原 hook 取数。</li>
+                            </ol>
+                            <p><strong>消融与正确性。</strong> 3a、3b 分开，然后叠加，最后加 3c。记录命中率、H2D 次数/字节、提交间隙、展开和回看核、接受 token/步及每秒净输出。逐 tensor 比较 token、索引、mask、长度、历史、哈希和 slot，覆盖 k=0/1/5、批内不等长、第一枚拒绝/全接受、换槽、空 rank、PD 单 token、混批、图降级；保留<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/tests/ut/worker/test_model_runner_v2.py#L2274-L2320" target="_blank" rel="noopener noreferrer">现有 padding/PD 尾部测试</a>及<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/tests/ut/models/test_engram_v2_model_state.py#L411-L445" target="_blank" rel="noopener noreferrer">回看测试</a>。若需要改变排序或 <code>SchedulerOutput</code>，那是上游改动，不在此快路中做。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="F" data-scope="scenario">
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">F4</span>
+                            <div><strong>缩减草稿词表投影行数</strong> <span class="scope">还需限制场景</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">仅细粒度 LM-head TP，普通 TP4 不算。默认配置不计；空行多时可升至首位。</td>
+                    <td data-label="改法">记录草稿投影的实际行数。能从草稿同步状态证明共同上界时，按较小的桶补齐。</td>
+                    <td data-label="风险与验证">不能照搬目标桶或按本地行数裁剪。检查空闲与繁忙 rank 同序同形、零草稿与 logits。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="F4 详解" aria-controls="detail-F4" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/spec_decode/dspark/speculator.py#L116-L146" target="_blank" rel="noopener noreferrer" aria-label="F4 源码：DSpark._lmhead_tp_wrap_draft_logits">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-F4" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><strong>可省的工作：</strong>草稿 LM head 为满容量计算无效行。仅细粒度 LM-head TP；空行多时可升首位，默认配置不计。</p>
+                            <p><strong>F4｜缩草稿词表投影的对齐行。</strong> <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/docs/source/tutorials/models/DeepSeek-V4.1-Flash.md#L3368-L3388" target="_blank" rel="noopener noreferrer">A3 峰值配置</a>单独开启 <code>lmhead_tensor_parallel_size=4</code>，与普通 TP4 不同。<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1354-L1386" target="_blank" rel="noopener noreferrer">目标 sample 已按同步 token 桶收缩</a>，而 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/spec_decode/dspark/speculator.py#L116-L146" target="_blank" rel="noopener noreferrer">DSpark._lmhead_tp_wrap_draft_logits</a> 每次调用按 <code>max_num_reqs × num_speculative_steps</code> 补齐再裁。若实际调用 n 行、容量 M，则多投影 M−n 行，代价随隐藏宽度和本地词表宽度放大。先记录调用次数和行分布；能从<strong>草稿</strong>现有同步状态证明共同上界才缩桶，否则对照新增协商的代价。不能照抄目标桶，不能按本地 n 裁。验证 idle/忙 rank 同序同形、零草稿、全接受、图档重捕获与 logits；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/spec_decode/dspark/speculator.py#L349-L372" target="_blank" rel="noopener noreferrer">PCP 需另协商</a>。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="F" data-scope="scenario">
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">F5</span>
+                            <div><strong>推迟精确长度等待</strong> <span class="scope">还需限制场景</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">仅特定 950DT 混部：显式 FlashMLA、DSpark、异步，且无传输或指定 Store 的 kv_both 模式。</td>
+                    <td data-label="改法">保留异步镜像。纯解码且无其他精确长度读者时延迟消费，混批时恢复正确代次的快照。</td>
+                    <td data-label="风险与验证">不能直接跳过同步。验证连续拒绝后转混批的长度。确认等待导致提交断档时升至首位。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="F5 详解" aria-controls="detail-F5" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1500-L1520" target="_blank" rel="noopener noreferrer" aria-label="F5 源码：跳过条件">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-F5" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><strong>可省的工作：</strong>为可能的混批而每步等精确长度。仅特定 A5 混部；确认同步造成提交断档时升首位。</p>
+                            <p><strong>F5｜把精确长度等待推到确实需要的步。</strong> <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1500-L1520" target="_blank" rel="noopener noreferrer">跳过条件</a>说明 V4.1 通常已跳过；例外是显式 FlashMLA + DSpark + async + 混部（无 transfer 或指定 Store <code>kv_both</code>）。<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/attention/dsa_v41_flashmla.py#L162-L175" target="_blank" rel="noopener noreferrer">该后端限 950、块 128、TP/PP/PCP/DCP=1 等</a>。<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1662-L1719" target="_blank" rel="noopener noreferrer">异步整份计数镜像及下一步事件等待</a>可能让 CPU 空等，关键是未隐藏的等待，不是字节；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/attention/dsa_v41_flashmla.py#L639-L660" target="_blank" rel="noopener noreferrer">混批 prefill 按 CPU 精确长度分段</a>。先留异步生产，用带代次快照隔离复用，在证明没有其他精确长度读者的纯 D 步延迟消费，混批恢复最近正确快照；再考虑把范围计算移设备。不可只改 <code>return True</code>。测 <code>async_scheduling:d2h_sync_ms</code>、CPU 提交空洞、连续拒绝后 D→混批和<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/tests/ut/worker/test_model_runner_v2.py#L2909-L2959" target="_blank" rel="noopener noreferrer">既有长度测试</a>。没有该路径时，只能省<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1900-L1924" target="_blank" rel="noopener noreferrer">临时替换 postprocess 的 Python 包装</a>，排末位。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="F" data-scope="scenario">
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">F6</span>
+                            <div><strong>复用 PCP 全局块表</strong> <span class="scope">还需限制场景</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">只负责 A3 PCP4 预填充时优先。限非 dummy 目标批，PCP1 没有这笔开销。</td>
+                    <td data-label="改法">需要回放掩码时才上传边界。父类复用本次调用的全局上下文，保留槽位刷新。</td>
+                    <td data-label="风险与验证">不跨批或向复制草稿复用。逐 rank 核对分片和恢复顺序，省的是重复取表而非跨卡通信。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="F6 详解" aria-controls="detail-F6" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/engram/model_state.py#L186-L246" target="_blank" rel="noopener noreferrer" aria-label="F6 源码：EngramModelState.prepare_attn">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-F6" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><strong>可省的工作：</strong>PCP 重建全局上下文、无回放时仍上传边界。A3 PCP4 P 明确可查；PCP1 无此成本。</p>
+                            <p><strong>F6｜A3 PCP4 P：同一步只取一次全局块表。</strong> 对非 dummy target，<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/engram/model_state.py#L186-L246" target="_blank" rel="noopener noreferrer">EngramModelState.prepare_attn</a> 先建 PCP context，再调 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_states/default.py#L588-L593" target="_blank" rel="noopener noreferrer">父类 prepare_attn</a>，命中目标组会再建；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/pcp_manager.py#L809-L846" target="_blank" rel="noopener noreferrer">每次调用 gather_block_tables</a>，DCP&gt;1 且有 P 时还会生成行映射和上传块数，普通 PCP4 不计后者。另一次 <code>global_replay_start.copy_to_gpu</code> 在判断是否需要 mask <strong>之前</strong>。先把上传放进 <code>window&gt;0 &amp;&amp; any &amp;&amp; cacheable</code>；再令父类按调用参数复用本步 context，保留 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/pcp_manager.py#L719-L740" target="_blank" rel="noopener noreferrer">refresh_gathered_slot_mappings</a>。不跨批缓存，不复用到复制草稿、dummy。测每步建表次数、有效块读写和 P 时间；逐 rank 对齐首尾分片、空本地行、回放覆盖、全局 slot 及 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/pcp_manager.py#L648-L668" target="_blank" rel="noopener noreferrer">DSpark 恢复顺序</a>。这省的是重复 gather，不是一次跨卡 all-gather。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="F" data-scope="scenario">
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">F7</span>
+                            <div><strong>简化贪心验证</strong> <span class="scope">还需限制场景</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">整批普通贪心解码，无约束、惩罚、logprobs 或特殊验证。已有贪心分支，收益有限。</td>
+                    <td data-label="改法">从 CPU 请求元数据判定，复用 max/argmax 工作区，尝试合并首次不匹配和 bonus 收尾。</td>
+                    <td data-label="风险与验证">避免额外扫描整张词表。验证并列最大值、占位符、全接受和混合采样回退。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="F7 详解" aria-controls="detail-F7" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/spec_decode/rejection_sampler_utils.py#L428-L491" target="_blank" rel="noopener noreferrer" aria-label="F7 源码：5 个分块统计输出区">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-F7" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><strong>可省的工作：</strong>贪心验证仍走通用拒绝采样的临时区和收尾。纯贪心 D；受已有贪心分支限制。</p>
+                            <p><strong>F7｜贪心专用验证。</strong> <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/model_runner.py#L1845-L1890" target="_blank" rel="noopener noreferrer">上游采样按是否有草稿分流</a>，<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/triton_kernel_overrides.py#L203-L207" target="_blank" rel="noopener noreferrer">插件覆盖 rejection_sample</a>。纯贪心仍有 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/spec_decode/rejection_sampler_utils.py#L428-L491" target="_blank" rel="noopener noreferrer">5 个分块统计输出区</a>及 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/ops/triton/spec_decode/resample.py#L403-L461" target="_blank" rel="noopener noreferrer">resample 临时区与提交</a>。但<a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/sample/sampler.py#L226-L245" target="_blank" rel="noopener noreferrer">无处理项可直接返回 logits</a>，<a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/spec_decode/rejection_sampler_utils.py#L256-L290" target="_blank" rel="noopener noreferrer">贪心仅求目标 max/argmax 并跳过 bonus</a>，不能声称每步有完整双 softmax。限全批普通贪心、无约束/惩罚/logprobs/特殊验证；从 CPU 请求元数据判定，不能读回温度。复用 max/argmax 工作区，试合并首次不匹配和 bonus 收尾；别为早拒行额外扫整词表。比临时峰值、核数、步时和 <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/spec_decode/rejection_sampler.py#L493-L525" target="_blank" rel="noopener noreferrer">num_sampled/num_rejected</a>，覆盖并列最大值、屏蔽词、−1 占位、全收和混采样回退。请求语义和分块归上游，算子归插件。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="F" data-scope="scenario">
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">F8</span>
+                            <div><strong>纯文本绕过多模态接口</strong> <span class="scope">还需限制场景</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">仅接收文本，所有支持模态上限均为零。长预填充或内存受限时前移。</td>
+                    <td data-label="改法">先试现有配置，关闭预计算多模态和提示词嵌入，确认 uses_inputs_embeds=False 后重捕图。</td>
+                    <td data-label="风险与验证">仍须做词嵌入。检查图像拒绝、特殊 token、Engram 历史与空 rank，分开测 M1。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="F8 详解" aria-controls="detail-F8" aria-expanded="false">详解</button>
+                            <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/config/model.py#L1033-L1072" target="_blank" rel="noopener noreferrer" aria-label="F8 源码：上游 MM 判定">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-F8" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><strong>可省的工作：</strong>纯文本仍走图外多模态嵌入接口。先用已有配置，通常低成本；长 P 或内存受限时前移。</p>
+                            <p><strong>F8｜只收文本先试配置。</strong> <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/config/model.py#L1033-L1072" target="_blank" rel="noopener noreferrer">上游 MM 判定</a>和<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/vl_model.py#L100-L121" target="_blank" rel="noopener noreferrer">视觉塔门控</a>：试 <code>--limit-mm-per-prompt '{"image":0}'</code>，同时关闭预计算 MM 和 prompt embeddings，确认所有支持模态上限为零且 <code>uses_inputs_embeds=False</code>，重捕图。开 MM 的纯文本批不会空跑 ViT；<a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/mm/encoder_runner.py#L242-L282" target="_blank" rel="noopener noreferrer">全 D 仍先建 CPU bool 掩码再早退</a>，<a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/model_states/default.py#L156-L197" target="_blank" rel="noopener noreferrer">嵌入准备</a>移至<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/model.py#L2459-L2472" target="_blank" rel="noopener noreferrer">主干内查词表</a>，不是删除词嵌入。比较图外查表、掩码、拷贝、常驻内存与 P/D，另测图像拒绝、特殊 token、Engram 历史与 PCP 空 rank。单独控制 M1，避免把远块跳过误归给 MM。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="F" data-scope="scenario">
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">F9</span>
+                            <div><strong>合并重复的 DP 投票</strong> <span class="scope">还需限制场景</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">仅固定 eager 预填充、PCP1，且 CPU 能在首次协商前精确算出压紧计划。需上游配合。</td>
+                    <td data-label="改法">先记录各 rank 实际投票次数。确认重复后，尝试在首次协商中携带压紧标志和长度。</td>
+                    <td data-label="风险与验证">保留必要的集体通信与 MoE 交换。验证空副本、故障恢复、EP 调用顺序和图档一致性。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="F9 详解" aria-controls="detail-F9" aria-expanded="false">详解</button>
+                            <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/dp_utils.py#L63-L119" target="_blank" rel="noopener noreferrer" aria-label="F9 源码：上游 CPU 7×DP 协商">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-F9" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><strong>可省的工作：</strong>DP 决策与回放投票之间的额外等待。同步长尾可大，但已有跳过条件；须上游配合，不能删集体通信。</p>
+                            <p><strong>F9｜只合并已证明重复的投票。</strong> <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/dp_utils.py#L63-L119" target="_blank" rel="noopener noreferrer">上游 CPU 7×DP 协商</a>确定模式、行数和草稿跳过，成本多在最慢 rank；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/utils.py#L1706-L1804" target="_blank" rel="noopener noreferrer">插件已有 MC2 跳过策略</a>，还受 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/utils.py#L1289-L1303" target="_blank" rel="noopener noreferrer">LM-head TP</a>限制。P 有界回放另有<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/decoder_replay_state.py#L492-L513" target="_blank" rel="noopener noreferrer">压紧/整批跳过投票</a>。先逐 rank 记两次实际调用；仅固定 eager P、PCP1、压紧计划能在首次协商前由 CPU 精确算出时，试把标志和压紧后长度随首次协商携带，需要上游扩展；否则不做。验证空副本、长短混批、故障恢复、EP 调用顺序和图档一致，先看等待是否消失，不能把 MoE 的数据交换删掉。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="M" data-scope="scenario" hidden>
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">M1</span>
+                            <div><strong>长输入后段有界回放</strong> <span class="scope">还需限制场景</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">长预填充计算主导首字延迟时优先。仅 eager 生效，需要 DP 协调。</td>
+                    <td data-label="改法">依次对照关闭、后段行数压紧至 min(q,W)、合格时整块跳过。保留边界 KV 写入和聚散。</td>
+                    <td data-label="风险与验证">整块跳过要求 PCP=PP=1 等条件，不能套用到 A3 PCP4。检查分块、前缀、首字延迟及对解码的影响。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="M1 详解" aria-controls="detail-M1" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/decoder_replay_state.py#L423-L475" target="_blank" rel="noopener noreferrer" aria-label="M1 源码：计划">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-M1" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/decoder_replay_layers.py#L175-L256" target="_blank" rel="noopener noreferrer">make_decoder_replay</a>由最后 KV source 选切点；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/decoder_replay_state.py#L423-L475" target="_blank" rel="noopener noreferrer">计划</a>可把每个合格 chunk 的后段行数从 q 缩为 min(q,W)，远块另投票。先对照关→压紧→合格时整块跳过；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/decoder_replay_layers.py#L49-L112" target="_blank" rel="noopener noreferrer">仍有边界写 KV、聚散</a>。</p>
+                            <p><strong>风险与验证。</strong> <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/decoder_replay_state.py#L334-L406" target="_blank" rel="noopener noreferrer">只在 eager 生效并要求 DP 协调</a>。<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/decoder_replay_state.py#L44-L98" target="_blank" rel="noopener noreferrer">整块跳过</a>要求 PCP=PP=1、步预算足够，图混用时支持 MM 就可能被挡；A3 PCP4 不套。重算、dyntra、balance <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/platform.py#L1941-L1985" target="_blank" rel="noopener noreferrer">会降级开关</a>。验证实际行数、部分前缀、跨 chunk、prompt logprobs、路由输出、TTFT 和 D 影响。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="M" data-scope="model" hidden>
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">M2</span>
+                            <div><strong>mHC、专家与 EP</strong> <span class="scope">只固定模型</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">950DT 检查 TP1 无 PCP 下的实际融合率；A3 检查 W4A8、TP 分片与慢 rank。</td>
+                    <td data-label="改法">测量专家分发、合并和 mHC 临时写回，优先消除重复搬运。专家不是瓶颈时前移 M3。</td>
+                    <td data-label="风险与验证">不可删除路由或等同 MegaMoE 与 DeepGEMM。核对专家选择、残差系数、掩码和通信。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="M2 详解" aria-controls="detail-M2" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/model.py#L421-L457" target="_blank" rel="noopener noreferrer" aria-label="M2 源码：MoE">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-M2" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/model.py#L1317-L1360" target="_blank" rel="noopener noreferrer">每层 FFN</a>已有条件直写专家缓冲；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/model.py#L421-L457" target="_blank" rel="noopener noreferrer">MoE</a>门控、发收、共享专家合并仍随有效行和专家偏斜增长。先测分发/合并和 mHC 临时写回，A5 查 TP1 无 PCP 下实际融合率，A3 查 W4A8、TP 分片及慢 rank，优先消重复搬运。</p>
+                            <p><strong>风险与验证。</strong> CANN MegaMoE 与 DeepGEMM 分支不能等同；不要删路由。核对逐层专家选择、残差系数、掩码 NaN、各 rank 通信与 P/D 步时；若专家不堵塞，M3 前移。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="M" data-scope="model" hidden>
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">M3</span>
+                            <div><strong>QKV 与稀疏索引</strong> <span class="scope">只固定模型</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">A3 查真实索引源层；950DT 显式 FlashMLA 已有部分投影打包与量化。</td>
+                    <td data-label="改法">A3 排查候选重排、QLI 和写缓存间的等待。950DT 按实际小批合并剩余写回。</td>
+                    <td data-label="风险与验证">不要照搬特定核的 0.5 补偿。逐层校验 Q、KV、候选、top-k、logits 与长短批步时。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="M3 详解" aria-controls="detail-M3" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/attention/dsa_v41.py#L614-L684" target="_blank" rel="noopener noreferrer" aria-label="M3 源码：通用 DSA 多流">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-M3" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p><a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/attention/dsa_v41.py#L614-L684" target="_blank" rel="noopener noreferrer">通用 DSA 多流</a>已有共享量化和重叠；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/attention/dsa_v41.py#L808-L890" target="_blank" rel="noopener noreferrer">非索引源层直接用共享 top-k</a>。A3 看真实源层候选重排、QLI 与写缓存间的等待；A5 显式 FlashMLA 已有 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/input_projections.py#L60-L146" target="_blank" rel="noopener noreferrer">Q-A/KV 打包与 Q 归一化量化</a>，试按实际小批合并剩余写回。</p>
+                            <p><strong>风险与验证。</strong> <a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/deepinfer/model_executor/models/v4_modules/v41f_projections.py#L40-L82" target="_blank" rel="noopener noreferrer">dt950 的 0.5 补偿</a>专为 28 核特定核内部 2 倍尺度，不移植常数。逐层校验 Q、KV、候选、top-k、logits 与长短形状步时。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="M" data-scope="scenario" hidden>
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">M4</span>
+                            <div><strong>Engram 热行与重叠</strong> <span class="scope">还需限制场景</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">共享主机表已存在。内存不足或冷读阻塞前几层时前移。</td>
+                    <td data-label="改法">分别对预填充和解码测试热缓存、NUMA 和流重叠，区分 950DT 的 DeepEP 或 UVA 与 A3 的 TP 分片共享。</td>
+                    <td data-label="风险与验证">固定 HBM 预算，对照 KV 块、抢占、热点漂移和查表 P99。保留空 rank 与无效历史语义。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="M4 详解" aria-controls="detail-M4" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/engram/edp_buffer.py#L52-L90" target="_blank" rel="noopener noreferrer" aria-label="M4 源码：A5 DeepEP 条件与 UVA 回退">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-M4" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p>主机共享已有。<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/engram/edp_buffer.py#L52-L90" target="_blank" rel="noopener noreferrer">A5 DeepEP 条件与 UVA 回退</a>，<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/engram/embedding.py#L199-L219" target="_blank" rel="noopener noreferrer">A3 同 TP 分片共享</a>。成本随访问行、主机带宽与消费者等待增长。按 P/D 分别扫热缓存、NUMA 和流重叠，对照 <a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/benchmarks/_dt950_worker.py#L395-L409" target="_blank" rel="noopener noreferrer">dt950 P</a> 与 <a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/benchmarks/_dt950_worker.py#L739-L767" target="_blank" rel="noopener noreferrer">D</a>。</p>
+                            <p><strong>风险与验证。</strong> 内存不足或冷读挡住前几层时前移；同 HBM 预算报 KV 块、抢占、热点漂移、lookup P99 和等流。空 rank 与无效历史按<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/model.py#L1882-L1916" target="_blank" rel="noopener noreferrer">原语义</a>处理。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+            <tbody data-category="M" data-scope="scenario" hidden>
+                <tr>
+                    <th scope="row">
+                        <div class="item">
+                            <span class="rank">M5</span>
+                            <div><strong>DSpark 预算与分支</strong> <span class="scope">还需限制场景</span></div>
+                        </div>
+                    </th>
+                    <td data-label="适用条件">先测草稿数、草稿图和接受数。仅图空行多，且符合空行比例、暂存和备选 token 门槛时试分支。</td>
+                    <td data-label="改法">扫描草稿预算 k，再试用 TreeSpark 利用填充空行。比较每毫秒最终提交的 token 数。</td>
+                    <td data-label="风险与验证">分支增加验证、暂存、回滚和调度成本。检查 KV 隔离、确定性贪心、随机分布与质量，不能只看接受率。</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" aria-label="M5 详解" aria-controls="detail-M5" aria-expanded="false">详解</button>
+                            <a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/deepinfer/model_executor/models/mtp/treespark.py#L140-L176" target="_blank" rel="noopener noreferrer" aria-label="M5 源码：TreeSpark.harvest_padding_slots">源码</a>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="detail" id="detail-M5" hidden>
+                    <td colspan="5">
+                        <div class="notes">
+                            <p>先扫 k、草稿图和接受数，比较<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/docs/source/tutorials/models/DeepSeek-V4.1-Flash.md#L3306-L3330" target="_blank" rel="noopener noreferrer">已有 A3 受控实验的边界</a>。仅图空行多时试 <a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/deepinfer/model_executor/models/mtp/treespark.py#L140-L176" target="_blank" rel="noopener noreferrer">TreeSpark.harvest_padding_slots</a>，其本身有空行比例、scratch 和备选 token 门槛。</p>
+                            <p><strong>风险与验证。</strong> 分支增加验证、暂存、回滚和调度。比较每毫秒最终提交 token，不以接受率代替；测拒绝分支 KV 隔离、确定性贪心、随机分布与质量。不能把代码存在当作归档每步都启用。</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+    <section class="panel reference" aria-label="分析依据与验证">
+        <details>
+            <summary>部署基线与实际调用路径</summary>
+            <div class="notes">
+                <p>以 2026-12-25 实际 <code>git fetch origin br01</code> 的 <a href="https://github.com/ww5365/vllm-ascend/tree/73f01e89d0090b2c8adddd582553a789e276ac83" target="_blank" rel="noopener noreferrer">Ascend <code>73f01e89d</code></a> 和 <a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/tree/1914b7323b5f9c58c18820b97c95388d9fc67730" target="_blank" rel="noopener noreferrer">AutoKernel <code>1914b7323</code></a> 为准；上游按插件<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/.github/vllm-main-verified.commit#L1" target="_blank" rel="noopener noreferrer">验证版本 <code>99330f377</code></a>。下文链接均锁定提交。只读分析，未在 NPU 上跑模型。</p>
+                <ul>
+                    <li><strong>支持不是待移植。</strong> <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/docs/source/tutorials/models/DeepSeek-V4.1-Flash.md#L3-L52" target="_blank" rel="noopener noreferrer">部署指南</a>注明自 v0.30.0rc1 支持；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/docs/source/tutorials/models/DeepSeek-V4.1-Flash.md#L3503-L3522" target="_blank" rel="noopener noreferrer">限制</a>仍写明生产性能及任务精度未完成验收。两机 PD 是参考方案。按<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/docs/source/tutorials/models/DeepSeek-V4.1-Flash.md#L62-L76" target="_blank" rel="noopener noreferrer">权重表</a>分开测 1214 和原文 1017。</li>
+                    <li><strong>单机基线</strong>：<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/docs/source/tutorials/models/DeepSeek-V4.1-Flash.md#L210-L258" target="_blank" rel="noopener noreferrer">950DT</a> 8 卡 DP8/TP1/EP8，MXFP，批 token/请求上限 4096/64；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/docs/source/tutorials/models/DeepSeek-V4.1-Flash.md#L261-L317" target="_blank" rel="noopener noreferrer">A3</a> 16 逻辑设备 DP4/TP4/EP，W4A8、INT8 Engram，8192/32，显式异步。均为 V2、128 块、共享主机 Engram、DSpark 5、<code>FULL_DECODE_ONLY</code>、<code>--no-swa-bounded-replay</code>。配置允许捕获不等于本步命中图；<a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/config/speculative.py#L635-L643" target="_blank" rel="noopener noreferrer">自适应验证默认关</a>，也不保证每步恰是 6 行。</li>
+                    <li><strong>两机基线</strong>：<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/docs/source/tutorials/models/DeepSeek-V4.1-Flash.md#L352-L392" target="_blank" rel="noopener noreferrer">950DT</a> 双 DP8/TP1/EP8；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/docs/source/tutorials/models/DeepSeek-V4.1-Flash.md#L1104-L1144" target="_blank" rel="noopener noreferrer">A3 P</a> DP4/PCP4/TP1，<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/docs/source/tutorials/models/DeepSeek-V4.1-Flash.md#L1196-L1231" target="_blank" rel="noopener noreferrer">A3 D</a> DP16/TP1。P eager 开有界回放，D 仅解码全图、重算调度。单机与两机不能按整机吞吐直接相除。</li>
+                    <li><strong>实际入口</strong>：<code>vllm serve</code> → <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/worker.py#L766-L781" target="_blank" rel="noopener noreferrer">NPUWorker._make_model_runner</a> → <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L798-L871" target="_blank" rel="noopener noreferrer">NPUModelRunner.execute_model 调 super</a> → 上游 <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/model_runner.py#L1996-L2080" target="_blank" rel="noopener noreferrer">收集状态、选图及 prepare_inputs/prepare_attn</a> → <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/model_runner.py#L2189-L2318" target="_blank" rel="noopener noreferrer">构造各层元数据、嵌入与 Engram 输入，再分 fullgraph / eager</a> → <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/model_runner.py#L2446-L2457" target="_blank" rel="noopener noreferrer">采样</a> → <a href="https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/worker/gpu/model_runner.py#L2545-L2580" target="_blank" rel="noopener noreferrer">更新状态、提议草稿</a>。全图不会每步重新执行主干每层的 Python，但这些图外操作仍执行。草稿<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/spec_decode/dspark/speculator.py#L148-L157" target="_blank" rel="noopener noreferrer">另设图管理器</a>。</li>
+                    <li><strong>实际类</strong>：<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/__init__.py#L99-L119" target="_blank" rel="noopener noreferrer">注册目标和草稿</a>，<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_states/__init__.py#L55-L70" target="_blank" rel="noopener noreferrer">状态工厂优先模型覆盖</a>，纯文本也经 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/vl_model.py#L261-L268" target="_blank" rel="noopener noreferrer">VL 包装器</a> 选 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/model.py#L2769-L2777" target="_blank" rel="noopener noreferrer">EngramModelState</a>，它<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/engram/model_state.py#L84-L115" target="_blank" rel="noopener noreferrer">禁用了父类的另一套 decoder replay</a>。不能把两套回放或父类通用 Engram 表查找相加。</li>
+                    <li><strong>A5 packed cache ≠ 显式 FlashMLA</strong>。<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/models/deepseek_v41/model.py#L1016-L1031" target="_blank" rel="noopener noreferrer">模型选择</a>仅当枚举为 <code>FLASHMLA_MEGA_ATTN_DSV41</code> 才走该实现，否则按 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/attention/context_parallel/dsa_v41_cp.py#L42-L45" target="_blank" rel="noopener noreferrer">PCP 开关</a>选 V4.1 DSA；<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/platform.py#L1316-L1327" target="_blank" rel="noopener noreferrer">平台保留该枚举或 None</a>。上述单机命令没指定它；不要给默认路径计入 F5。启动时记录解析后的 backend、实际 builder、<code>device_metadata</code>、<code>use_fia</code>、<code>async_scheduling</code>、<code>supports_mm_inputs</code>、实际图档和草稿档。</li>
+                </ul>
+            </div>
+        </details>
+        <details>
+            <summary>准入实验、层内交接与不宜删除的代码</summary>
+            <div class="notes">
+                <p><a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/weixin/article.md#L39-L57" target="_blank" rel="noopener noreferrer">原文</a>把架构、部署和硬件一起改了。在线 3.36 倍来自不同档位 <a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/results/online/online.csv#L7" target="_blank" rel="noopener noreferrer">3.8 QPS</a> 和 <a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/results/online/online.csv#L38" target="_blank" rel="noopener noreferrer">13 QPS</a>。同为 10 QPS，<a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/results/online/online.csv#L10" target="_blank" rel="noopener noreferrer">混部</a>和<a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/results/online/online.csv#L30" target="_blank" rel="noopener noreferrer">分离</a>达标率从 60.9% 到 99.5%，单流解码中位却从 122.45 降至 62.49 token/s。离线 26.2% 比的是<a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/results/offline/offline.csv#L10" target="_blank" rel="noopener noreferrer">并发 23</a>与<a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/results/offline/offline.csv#L25" target="_blank" rel="noopener noreferrer">并发 39</a>。均非 vLLM Ascend 或删判断的收益。</p>
+                <ul>
+                    <li><strong>队列先于内核的情形。</strong> 若 TTFT 分解显示排队占主导，优先试<a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/deepinfer/disagg/adaptive_scheduler.py#L29-L89" target="_blank" rel="noopener noreferrer">有空槽才准入、受等待和越过次数约束的长短投票</a>。<a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/benchmarks/_dt950_worker.py#L528-L578" target="_blank" rel="noopener noreferrer">4P 实际还要广播和归约</a>。在代理做 D 槽/KV 水位反馈、分长度路由，分别与 FIFO、只开反馈比较，计入拒绝、长请求饥饿和慢 rank。已分配请求的重排、抢占和预算归调度器，不在插件收到批后擅改。</li>
+                    <li><strong>层内交接另立实验。</strong> <a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/deepinfer/model_executor/models/deepseek.py#L288-L380" target="_blank" rel="noopener noreferrer">P 完整前段加边界 KV、D 重放后段</a>，<a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/deepinfer/disagg/hccl_bridge.py#L138-L164" target="_blank" rel="noopener noreferrer">包内还包括压紧激活和残差系数</a>，<a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/benchmarks/_dt950_worker.py#L932-L987" target="_blank" rel="noopener noreferrer">D 补尾并出首字</a>，后续全模型解码。其 <a href="https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/1914b7323b5f9c58c18820b97c95388d9fc67730/dt950/benchmarks/_dt950_worker.py#L1010-L1081" target="_blank" rel="noopener noreferrer">D 循环</a>仍逐请求重建历史、用贪心并显式同步，不能照搬为无开销路径。单机 4:4 应先核算 D 权重、KV 和图内存；同卡对照混部、普通 PD 与边界交接，验证首字唯一、槽代次、确认后释放、取消重试和全程数值。标准 MooncakeConnectorV2 不能直接推导出这个协议；特别是插件 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L897-L918" target="_blank" rel="noopener noreferrer">_maybe_send_draft_kv</a> 的<a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/distributed/kv_transfer/kv_p2p/sfa_pd_rd2h/dspark_context.py#L26-L76" target="_blank" rel="noopener noreferrer">专用条件是 SfaRemoteD2HConnector</a>，不能给普通 PD 计入其 <code>torch.cat</code>。</li>
+                    <li><strong>不要做的“优化”</strong>：删别的模型注册、量化加载验证、未启用的 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1776-L1789" target="_blank" rel="noopener noreferrer">debugger</a>，把 <a href="https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/vllm_ascend/worker/v2/model_runner.py#L1189-L1247" target="_blank" rel="noopener noreferrer">FIA + 自适应才做的 <code>.cpu()</code></a>当默认同步，或把 CPU NumPy 的 <code>.item()</code> 当 NPU 栅栏。不能删除位置信息、拒绝校正、滑窗可见性、压缩完成条件、Engram 回看、空 rank 参与及必要同步。</li>
+                </ul>
+            </div>
+        </details>
+        <details>
+            <summary>验证方法与取舍</summary>
+            <div class="notes">
+                <ol>
+                    <li>同一芯片、权重、量化、并行、缓存预算、图档与请求轨迹，预热所有测试档。分 P-only、D-only、混批、PD 尾重算；目标图命中、实际 eager、草稿图单独分组。先复放固定 <code>SchedulerOutput</code> 检查等价，再做自由运行，避免接受率变化偷偷改变工作量。</li>
+                    <li>每步按 rank 记 CPU 进入/提交、NPU 首尾事件和跨流依赖，拆 <code>gather → DP → inputs → table/slot → metadata → embedding/Engram → target → sample → draft</code>。不在循环内加设备同步。报 Python 自身耗时、kernel 数、H2D/D2H、闲隙、最慢 rank、图命中率、padding 和快路覆盖；CPU 与 NPU 重叠时间不能相加。单步上限先看“命中率 × 可见关键路径时间”，看不到空洞就下调。</li>
+                    <li>原版、仅 F1、仅 F2、仅 F3、F1+F2、全部；每项内部按上文再拆，组合结果不按单项相加。固定相同随机种子和多次重复，测低/半/满批、图档边界、128/512 输出、长上下文、0/部分前缀命中、突发与饱和。报 TTFT/TPOT/输出间隔分位、净输出 token/s/卡和同到达率达标请求/s/卡；不同并发达标峰另列。</li>
+                    <li>整数元数据逐项一致，未改算术的路径先要求同输入同轨迹 logits 和贪心 token 一致。改变浮点次序时单列误差、并列选择、任务精度与随机分布；覆盖多模态、约束、logprobs 的回退、跨块、取消、抢占和长稳复用。准确性或尾延迟退化、快路几乎不命中、只见 CPU 数字变小而无端到端改进，都不足以默认开启。</li>
+                </ol>
+            </div>
+        </details>
+    </section>
+    <footer>P 指预填充，D 指解码，A5 仅指 950DT。页面可离线使用，点击源码链接时需联网访问 GitHub。</footer>
+</main>
+<script>
+    const rows = document.querySelectorAll('tbody');
+
+    function showDetail(button, expanded) {
+        const detail = document.getElementById(button.getAttribute('aria-controls'));
+        detail.hidden = !expanded;
+        button.setAttribute('aria-expanded', String(expanded));
+    }
+
+    function filterRows() {
+        const category = document.querySelector('[name="category"]:checked').value;
+        const scope = document.querySelector('[name="scope"]:checked').value;
+        let count = 0;
+        for (const row of rows) {
+            row.hidden = row.dataset.category !== category ||
+                (scope !== 'all' && row.dataset.scope !== scope);
+            if (row.hidden) {
+                showDetail(row.querySelector('button'), false);
+            } else {
+                count++;
+            }
+        }
+        document.querySelector('output').textContent = `当前显示 ${count} 项`;
+    }
+    document.querySelector('.filters').addEventListener('change', filterRows);
+    filterRows();
+
+    for (const button of document.querySelectorAll('button[aria-controls]')) {
+        button.addEventListener('click', () => {
+            showDetail(button, button.getAttribute('aria-expanded') !== 'true');
+        });
+    }
+</script>
+</body>
+</html>
