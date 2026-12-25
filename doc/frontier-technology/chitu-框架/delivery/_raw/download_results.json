@@ -1,0 +1,46 @@
+[
+  {
+    "file": "fig01.png",
+    "source_url": "https://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqGiaEjFn8c8wLIPE710xgfk7KMRECqbKLQlVVuN54Wd35dYTfUr4vU6OBicmwicRb6fekIhbgkl3CRRibZf1QvYqS9qlT8tibrasyjQ/0?wx_fmt=png&from=appmsg",
+    "fallback_url": "https://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqGiaEjFn8c8wLIPE710xgfk7KMRECqbKLQlVVuN54Wd35dYTfUr4vU6OBicmwicRb6fekIhbgkl3CRRibZf1QvYqS9qlT8tibrasyjQ/640?wx_fmt=png&from=appmsg",
+    "bytes": 709869,
+    "content_type": "image/png",
+    "declared_width": "2244",
+    "ratio": "0.5436720142602496",
+    "fmt": "png",
+    "weixin_idx": 1
+  },
+  {
+    "file": "fig02.png",
+    "source_url": "https://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqGbxs37qWRz9SMBFdB9jruCRvoS6kKMu6ibK501WkVhDMO4xpialKHkuLgaMCAjWcaVrId3ULgv6czX530DbI0MGpjc1ibXoHibt2I/0?wx_fmt=png&from=appmsg",
+    "fallback_url": "https://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqGbxs37qWRz9SMBFdB9jruCRvoS6kKMu6ibK501WkVhDMO4xpialKHkuLgaMCAjWcaVrId3ULgv6czX530DbI0MGpjc1ibXoHibt2I/640?wx_fmt=png&from=appmsg",
+    "bytes": 803312,
+    "content_type": "image/png",
+    "declared_width": "2262",
+    "ratio": "0.5446507515473032",
+    "fmt": "png",
+    "weixin_idx": 2
+  },
+  {
+    "file": "fig03.jpg",
+    "source_url": "https://mmbiz.qpic.cn/mmbiz_jpg/5L8bhP5dIqFPxVncscLl5p0F7PmT01zibCxshGCszHMibSU6QdBt8dNrKDmOCiaC9AHkCNXjS4utJwJKZdxfIQbdHlj1KBKVeBmADGL08ibVEoI/0?wx_fmt=jpeg&from=appmsg",
+    "fallback_url": "https://mmbiz.qpic.cn/mmbiz_jpg/5L8bhP5dIqFPxVncscLl5p0F7PmT01zibCxshGCszHMibSU6QdBt8dNrKDmOCiaC9AHkCNXjS4utJwJKZdxfIQbdHlj1KBKVeBmADGL08ibVEoI/640?wx_fmt=jpeg&from=appmsg",
+    "bytes": 266043,
+    "content_type": "image/jpeg",
+    "declared_width": "2516",
+    "ratio": "0.9928457869634341",
+    "fmt": "jpeg",
+    "weixin_idx": 3
+  },
+  {
+    "file": "fig04.png",
+    "source_url": "https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqGYb7FpQtrTMVqZmFkV73icIk4TuPIac5g4bzanS97GEKfTiagqRrsObyJq7mia3Mpch27CuhTdHjKPe57gqDOEP7FicGYdrc1OKOg/0?wx_fmt=png&from=appmsg",
+    "fallback_url": "https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqGYb7FpQtrTMVqZmFkV73icIk4TuPIac5g4bzanS97GEKfTiagqRrsObyJq7mia3Mpch27CuhTdHjKPe57gqDOEP7FicGYdrc1OKOg/640?wx_fmt=png&from=appmsg",
+    "bytes": 935935,
+    "content_type": "image/png",
+    "declared_width": "2520",
+    "ratio": "0.4801587301587302",
+    "fmt": "png",
+    "weixin_idx": 4
+  }
+]

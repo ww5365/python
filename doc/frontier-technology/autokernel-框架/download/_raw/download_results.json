@@ -1,0 +1,57 @@
+[
+  {
+    "file": "fig01.png",
+    "source_url": "https://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqEFb4AdEH3xKzG7PjJT6FIGWwLTyz9CicgiaqdexkDwB8LDiaftfvlVLqK8tGNrb3gyg43hCvkibNu9Q6bxsM7IHyLKE8Iiah4tFoQw/0?wx_fmt=png&from=appmsg",
+    "fallback_url": "https://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqEFb4AdEH3xKzG7PjJT6FIGWwLTyz9CicgiaqdexkDwB8LDiaftfvlVLqK8tGNrb3gyg43hCvkibNu9Q6bxsM7IHyLKE8Iiah4tFoQw/640?wx_fmt=png&from=appmsg",
+    "bytes": 270148,
+    "content_type": "image/png",
+    "declared_width": "1280",
+    "ratio": "0.4703125",
+    "fmt": "png",
+    "weixin_idx": 1
+  },
+  {
+    "file": "fig02.png",
+    "source_url": "https://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqHQlKVc1fCMuc4CMSBkOXQIrl3ZLHZVDGPBplV9MzibQuHYnKNlfGHeknE2zR5RdzSBVcsJ9IBlVMl9ZJtCor4NibDXhmKbEzSp8/0?wx_fmt=png&from=appmsg",
+    "fallback_url": "https://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqHQlKVc1fCMuc4CMSBkOXQIrl3ZLHZVDGPBplV9MzibQuHYnKNlfGHeknE2zR5RdzSBVcsJ9IBlVMl9ZJtCor4NibDXhmKbEzSp8/640?wx_fmt=png&from=appmsg",
+    "bytes": 1295633,
+    "content_type": "image/png",
+    "declared_width": "1680",
+    "ratio": "1.0238095238095237",
+    "fmt": "png",
+    "weixin_idx": 2
+  },
+  {
+    "file": "fig03.png",
+    "source_url": "https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqEAaAxDAP1KD0xnm7rv8TKLnwWdn8iaBSnibaE6Zg2z4NFUecGWQ7Vyuc4mRtyUlFicK8Pl4Qpb44grpicKFLSMtRDhESPTmKuJ11E/0?wx_fmt=png&from=appmsg",
+    "fallback_url": "https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqEAaAxDAP1KD0xnm7rv8TKLnwWdn8iaBSnibaE6Zg2z4NFUecGWQ7Vyuc4mRtyUlFicK8Pl4Qpb44grpicKFLSMtRDhESPTmKuJ11E/640?wx_fmt=png&from=appmsg",
+    "bytes": 146487,
+    "content_type": "image/png",
+    "declared_width": "1467",
+    "ratio": "0.6053169734151329",
+    "fmt": "png",
+    "weixin_idx": 3
+  },
+  {
+    "file": "fig04.png",
+    "source_url": "https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqFGHeRTMYb6jic2X9qKk46pkZFXNUHalcdGMibAicwH2UYy0UG2uTxib3ibVg9X3o0hzcQ0Hia6uG6Uz3KicjoJsjHJaia3NGCX7RsSiafY/0?wx_fmt=png&from=appmsg",
+    "fallback_url": "https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqFGHeRTMYb6jic2X9qKk46pkZFXNUHalcdGMibAicwH2UYy0UG2uTxib3ibVg9X3o0hzcQ0Hia6uG6Uz3KicjoJsjHJaia3NGCX7RsSiafY/640?wx_fmt=png&from=appmsg",
+    "bytes": 129344,
+    "content_type": "image/png",
+    "declared_width": "1720",
+    "ratio": "0.6046511627906976",
+    "fmt": "png",
+    "weixin_idx": 4
+  },
+  {
+    "file": "fig05.png",
+    "source_url": "https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqGkicianeaicFJJ1WNM13oWVp4EnC6Jp3hQp0lYBEyTdWDUZxo46hJ8auIvEAYxzoCQrUtic05uNjBQH6KbkIj6oURK1fpia4VTQibib8/0?wx_fmt=png&from=appmsg",
+    "fallback_url": "https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqGkicianeaicFJJ1WNM13oWVp4EnC6Jp3hQp0lYBEyTdWDUZxo46hJ8auIvEAYxzoCQrUtic05uNjBQH6KbkIj6oURK1fpia4VTQibib8/640?wx_fmt=png&from=appmsg",
+    "bytes": 574399,
+    "content_type": "image/png",
+    "declared_width": "2048",
+    "ratio": "0.47021484375",
+    "fmt": "png",
+    "weixin_idx": 5
+  }
+]

@@ -1,0 +1,68 @@
+{
+  "title": "超越DeepInfer！生产实测吞吐提升26.2%，智子芯元开源DeepSeek × 昇腾950DT推理方案",
+  "account": "机器之心",
+  "published_at": "2026-12-23T12:10:14+08:00",
+  "url": "https://mp.weixin.qq.com/s/wTEkWPO9D_7ivrjDKQ-Utw",
+  "mirror": "https://www.jiqizhixin.com/articles/2026-12-23-8",
+  "cited_repo": "https://github.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d",
+  "fork_repo_br01": "https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/tree/br01",
+  "vllm_ascend_br01": "https://github.com/ww5365/vllm-ascend/tree/br01",
+  "deepinfer": "https://github.com/deepseek-ai/DeepInfer",
+  "model": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "article_has_gif": false,
+  "article_has_formula": false,
+  "article_has_code_block": false,
+  "article_has_html_table": false,
+  "notes": "Performance tables and charts were published as PNG images. Footer QR icons and the thin account banner were skipped.",
+  "images": [
+    {
+      "file": "images/fig01.png",
+      "caption": "同一台昇腾 950DT，四项指标均领先 DeepInfer",
+      "width": 1280,
+      "height": 602,
+      "bytes": 270148,
+      "format": "png"
+    },
+    {
+      "file": "images/fig02.png",
+      "caption": "昇腾 950DT 推理性能对比",
+      "width": 1680,
+      "height": 1720,
+      "bytes": 1295633,
+      "format": "png"
+    },
+    {
+      "file": "images/fig03.png",
+      "caption": "SLO 达标率曲线",
+      "width": 1467,
+      "height": 888,
+      "bytes": 146487,
+      "format": "png"
+    },
+    {
+      "file": "images/fig04.png",
+      "caption": "有效达标吞吐",
+      "width": 1720,
+      "height": 1040,
+      "bytes": 129344,
+      "format": "png"
+    },
+    {
+      "file": "images/fig05.png",
+      "caption": "同一台 B200 服务器，四项指标均领先 DeepInfer",
+      "width": 2048,
+      "height": 963,
+      "bytes": 574399,
+      "format": "png"
+    },
+    {
+      "file": "images/4p4d.svg",
+      "caption": "仓库架构图：单机 4P+4D，切分点在 YoCo layer 20",
+      "width": 960,
+      "height": 148,
+      "bytes": 2116,
+      "format": "svg",
+      "source": "https://github.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/blob/main/docs/4p4d.svg"
+    }
+  ]
+}

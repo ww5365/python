@@ -1,0 +1,184 @@
+[
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/README.md",
+    "path": "autokernel-sz_main\\README.md",
+    "bytes": 5740,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/README.zh-CN.md",
+    "path": "autokernel-sz_main\\README.zh-CN.md",
+    "bytes": 5900,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/NOTICE",
+    "path": "autokernel-sz_main\\NOTICE",
+    "bytes": 493,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/docs/4p4d.svg",
+    "path": "autokernel-sz_main\\docs\\4p4d.svg",
+    "bytes": 2116,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/dt950/README.md",
+    "path": "autokernel-sz_main\\dt950\\README.md",
+    "bytes": 11629,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/dt950/docs/HARDWARE.md",
+    "path": "autokernel-sz_main\\dt950\\docs\\HARDWARE.md",
+    "bytes": 3502,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/dt950/NOTICE",
+    "path": "autokernel-sz_main\\dt950\\NOTICE",
+    "bytes": 467,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/dt950/results/online/online.csv",
+    "path": "autokernel-sz_main\\dt950\\results\\online\\online.csv",
+    "bytes": 13502,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/dt950/results/offline/offline.csv",
+    "path": "autokernel-sz_main\\dt950\\results\\offline\\offline.csv",
+    "bytes": 8224,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/dt950/results/online/summary.json",
+    "path": "autokernel-sz_main\\dt950\\results\\online\\summary.json",
+    "bytes": 899,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/dt950/results/offline/summary.json",
+    "path": "autokernel-sz_main\\dt950\\results\\offline\\summary.json",
+    "bytes": 523,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/dt950/results/microbenchmarks/lingqu_p2p_handoff.json",
+    "path": "autokernel-sz_main\\dt950\\results\\microbenchmarks\\lingqu_p2p_handoff.json",
+    "bytes": 6978,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/dt950/results/microbenchmarks/tiered_engram_ub_embed.json",
+    "path": "autokernel-sz_main\\dt950\\results\\microbenchmarks\\tiered_engram_ub_embed.json",
+    "bytes": 3183,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/dt950/results/microbenchmarks/v41f_qkv_lora_28c.json",
+    "path": "autokernel-sz_main\\dt950\\results\\microbenchmarks\\v41f_qkv_lora_28c.json",
+    "bytes": 4613,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/b200/README.md",
+    "path": "autokernel-sz_main\\b200\\README.md",
+    "bytes": 11163,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/b200/docs/HARDWARE.md",
+    "path": "autokernel-sz_main\\b200\\docs\\HARDWARE.md",
+    "bytes": 4665,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/b200/NOTICE",
+    "path": "autokernel-sz_main\\b200\\NOTICE",
+    "bytes": 465,
+    "ok": true
+  },
+  {
+    "group": "autokernel-sz/main",
+    "url": "https://raw.githubusercontent.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/main/b200/results/microbenchmarks/nvlink_engram_exact.json",
+    "path": "autokernel-sz_main\\b200\\results\\microbenchmarks\\nvlink_engram_exact.json",
+    "bytes": 861,
+    "ok": true
+  },
+  {
+    "group": "ww5365/br01",
+    "url": "https://raw.githubusercontent.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/br01/README.md",
+    "path": "ww5365_br01\\README.md",
+    "bytes": 5740,
+    "ok": true
+  },
+  {
+    "group": "ww5365/br01",
+    "url": "https://raw.githubusercontent.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/br01/README.zh-CN.md",
+    "path": "ww5365_br01\\README.zh-CN.md",
+    "bytes": 5900,
+    "ok": true
+  },
+  {
+    "group": "ww5365/br01",
+    "url": "https://raw.githubusercontent.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/br01/dt950/README.md",
+    "path": "ww5365_br01\\dt950\\README.md",
+    "bytes": 11629,
+    "ok": true
+  },
+  {
+    "group": "ww5365/br01",
+    "url": "https://raw.githubusercontent.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/br01/dt950/results/online/online.csv",
+    "path": "ww5365_br01\\dt950\\results\\online\\online.csv",
+    "bytes": 13502,
+    "ok": true
+  },
+  {
+    "group": "ww5365/br01",
+    "url": "https://raw.githubusercontent.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/br01/dt950/results/offline/offline.csv",
+    "path": "ww5365_br01\\dt950\\results\\offline\\offline.csv",
+    "bytes": 8224,
+    "ok": true
+  },
+  {
+    "group": "ww5365/br01",
+    "url": "https://raw.githubusercontent.com/ww5365/vllm-ascend/br01/README.md",
+    "path": "ww5365_br01\\README.md",
+    "bytes": 11666,
+    "ok": true
+  },
+  {
+    "group": "ww5365/br01",
+    "url": "https://raw.githubusercontent.com/ww5365/vllm-ascend/br01/README.zh.md",
+    "path": "ww5365_br01\\README.zh.md",
+    "bytes": 11129,
+    "ok": true
+  },
+  {
+    "group": "deepseek-ai/DeepInfer",
+    "url": "https://raw.githubusercontent.com/deepseek-ai/DeepInfer/main/README.md",
+    "path": "deepseek-ai_DeepInfer\\README.md",
+    "bytes": 6215,
+    "ok": true
+  }
+]

@@ -1,0 +1,209 @@
+<section style="text-align: center;margin-bottom: 0px;margin-left: 8px;margin-right: 8px;" nodeleaf="" data-pm-slice="0 0 []"><img class="rich_pages wxw-img js_insertlocalimg" data-aistatus="1" data-imgfileid="503523662" data-ratio="0.04259259259259259" data-s="300,640" data-src="https://mmbiz.qpic.cn/sz_mmbiz_png/KmXPKA19gW889cR13aBX42evqQIRibKlicoCrHPEpT0tQiceNphESCa2eJTqstP8G0yqMTkeMFrOGue6kOyCKdTkA/640?wx_fmt=png&amp;from=appmsg" data-type="png" data-w="1080" type="block"></section><section style="text-align: center;margin-bottom: 0px;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 12px;color: rgb(153, 153, 153);">机器之心发布</span></span></section><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">同样的芯片，运行同一个大模型，推理框架能让性能相差多少？</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">近日，智子芯元团队基于自研的 AI 计算加速底座 KernelCAT，为昇腾 950DT 上的 DeepSeek-V4.1-Flash 设计了一套特化推理方案，</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">并完成生产级实测。</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">与 DeepSeek 官方开源的高性能推理框架 DeepInfer 相比，这套方案的在线吞吐达到了 3.36 倍，每卡满载输出吞吐提升了 26.2%。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">对于规模化 Token 服务而言，推理系统必须面对两项不同的挑战：压测考验的是芯片满载时每秒能产出多少 Token；而在线服务还需要应对长短不一、陆续到达的请求，在有限的时间内完成尽可能多的推理任务。在模拟长短请求混合到达的在线测试中，以 90% 的请求达标率为门槛，智子芯元方案每秒可完成&nbsp;</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">12</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">.2</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">2 条达标请求</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">，DeepInfer 基线则为&nbsp;</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">3.64 条</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">更值得关注的是，在英伟达 B200 平台上，这套 AI 自主优化方法同样取得了超过调优后 DeepInfer 基线的离线和在线性能表现。</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">目前，相关成果已开源（仓库地址见文尾）。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><section data-pm-slice="0 0 []" style="margin-left: 8px;margin-right: 8px;" nodeleaf=""><img data-src="https://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqEFb4AdEH3xKzG7PjJT6FIGWwLTyz9CicgiaqdexkDwB8LDiaftfvlVLqK8tGNrb3gyg43hCvkibNu9Q6bxsM7IHyLKE8Iiah4tFoQw/640?wx_fmt=png&amp;from=appmsg" class="rich_pages wxw-img" data-ratio="0.4703125" data-type="png" data-w="1280" data-width="1280" data-height="602" data-imgfileid="503598671" data-aistatus="1"  /></section><section style="margin-left: 8px;margin-right: 8px;"><span data-lark-record-format="docx/record"></span></section><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;text-align: center;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 17px;font-weight: bold;">生产级实测，</span></span></p><p style="line-height: 1.75em;text-align: center;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 17px;font-weight: bold;">吞吐与服务质量超越 DeepInfer</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">规模化 Token 生产有两项核心评价标准。其一为经济性，即考察同等服务质量要求下的单位算力产出；其二为服务质量，即考察同等请求负载下的首字时延（TTFT）、单 Token 平均生成耗时（TPOT）及流式输出稳定性。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">智子芯元通过轻量化模型切分、存算解耦与显存分级管理、灵衢点对点直传及自适应组批调度，构建了面向 950DT 的 DeepSeek-V4.1-Flash 模型的特化推理引擎。测试中，智子芯元方案与 DeepInfer（开源版）均使用同一批长短混合请求数据，结果如下：</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><section data-pm-slice="0 0 []" style="margin-left: 8px;margin-right: 8px;" nodeleaf=""><img data-src="https://mmbiz.qpic.cn/mmbiz_png/5L8bhP5dIqHQlKVc1fCMuc4CMSBkOXQIrl3ZLHZVDGPBplV9MzibQuHYnKNlfGHeknE2zR5RdzSBVcsJ9IBlVMl9ZJtCor4NibDXhmKbEzSp8/640?wx_fmt=png&amp;from=appmsg" class="rich_pages wxw-img" data-ratio="1.0238095238095237" data-type="png" data-w="1680" data-width="1680" data-height="1720" data-imgfileid="503598672" data-aistatus="1"  /></section><section style="margin-left: 8px;margin-right: 8px;"><span data-lark-record-format="docx/record"></span></section><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><ul style="list-style-type: disc;margin-left: 8px;margin-right: 8px;" class="list-paddingleft-1"><li><p style="line-height: 1.75em;"><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">高并发峰值吞吐提升 26.2%</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">：智子芯元方案的峰值输出吞吐达到&nbsp;</span><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">1</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">88.30 Token/s/ 卡</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">（输入吞吐&nbsp;</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 0, 0);font-weight: normal;">6,241.94 Token/s/ 卡</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">），较 DeepInfer（149.21 Token/s/ 卡）提升</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">&nbsp;26.2%</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">。</span></span></p></li></ul><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><ul style="list-style-type: disc;margin-left: 8px;margin-right: 8px;" class="list-paddingleft-1"><li><p style="line-height: 1.75em;"><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">在线有效吞吐提升至 3.36 倍</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">：以 90% 的请求达标率为门槛，在各自最高连续达标档位下，智子芯元方案与 DeepInfer 的请求达标率均达到 97% 及以上。其中，智子芯元方案</span><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">每秒</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">完</span></span><span leaf=""><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">成 12.22 条达标请求</span><span textstyle="" style="font-size: 15px;">，是 DeepInfer（3.64 条 / 秒）的</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">&nbsp;3.36 倍</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">。</span></span></p></li></ul><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><ul style="list-style-type: disc;margin-left: 8px;margin-right: 8px;" class="list-paddingleft-1"><li><p style="line-height: 1.75em;"><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">在线承载力提升至 2.56 倍</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">：在同时满足响应速度与流式输出流畅度要求的前提下，单台昇腾 950DT 运行 DeepInfer 最高可稳定承载约</span><span textstyle="" style="font-size: 15px;color: rgb(0, 0, 0);font-weight: normal;">&nbsp;</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 0, 0);font-weight: normal;">5.1 QPS</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">，运行智子芯元方案则可稳定承载约&nbsp;</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">1</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">3</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">.1 QPS</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">，并发承载能力提升至&nbsp;</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">2.56 倍</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">。</span></span></p></li></ul><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><section data-pm-slice="0 0 []" style="margin-left: 8px;margin-right: 8px;" nodeleaf=""><img data-src="https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqEAaAxDAP1KD0xnm7rv8TKLnwWdn8iaBSnibaE6Zg2z4NFUecGWQ7Vyuc4mRtyUlFicK8Pl4Qpb44grpicKFLSMtRDhESPTmKuJ11E/640?wx_fmt=png&amp;from=appmsg" class="rich_pages wxw-img" data-ratio="0.6053169734151329" data-type="png" data-w="1467" data-width="1467" data-height="888" data-imgfileid="503598673" data-aistatus="1"  /></section><section style="margin-left: 8px;margin-right: 8px;"><span data-lark-record-format="docx/record"></span></section><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><section data-pm-slice="0 0 []" style="margin-left: 8px;margin-right: 8px;" nodeleaf=""><img data-src="https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqFGHeRTMYb6jic2X9qKk46pkZFXNUHalcdGMibAicwH2UYy0UG2uTxib3ibVg9X3o0hzcQ0Hia6uG6Uz3KicjoJsjHJaia3NGCX7RsSiafY/640?wx_fmt=png&amp;from=appmsg" class="rich_pages wxw-img" data-ratio="0.6046511627906976" data-type="png" data-w="1720" data-width="1720" data-height="1040" data-imgfileid="503598674" data-aistatus="1"  /></section><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;text-align: center;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 17px;font-weight: bold;">为什么新方案能显著超越 DeepInfer？</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">在同一台昇腾 950DT 服务器上，智子芯元方案的在线有效吞吐为什么能达到 DeepInfer 的 3.36 倍？核心来自</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">模型、场景、硬件</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">三个层面的深度定制与取舍。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;color: rgb(0, 0, 0);font-weight: bold;font-style: normal;">模型：深度绑定 DeepSeek-Flash 独有架构</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">DeepInfer 在架构上需要兼顾 DeepSeek-Pro、Flash 等不同系列模型的统一接入，保持推理流程的通用性。我们则做了一个明确的工程取舍：在当前方案中放弃对 Pro 等模型的兼容，专门围绕 DeepSeek-V4.1-Flash 的独有结构重构推理链路，获得更高的 Flash 模型运行效率。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">具体而言，Flash 模型具备 “前 20 层生成全局缓存、后 20 层直接复用” 的分段结构，同时带有一张 189 GB 的超大记忆表（单次推理仅访问其中极少条目）。利用这两项特性，我们将负责处理输入的算力卡裁剪为仅加载前 20 层权重，节省了一半以上的模型显存；同时将 189 GB 记忆表移至服务器主机内存供八卡共享，有效解除了单机显存容量限制，为高并发预留出充足空间。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;font-weight: bold;">场景：面向真实生产服务的负载均衡</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">DeepInfer 开源版本的默认机制采用常规队列混部与多卡同步执行，在算力充裕的大集群或均匀测试负载下这并非瓶颈，但在单机真实生产服务中，几十词的短对话与上万词的长文本任务往往同时到达，长文本的计算耗时会阻塞正在逐字生成的输出流，也会让同轮次处理完短请求的算力卡产生同步等待。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">针对在线生产场景，我们在引擎层补充了精细的负载均衡机制：一方面在单机内将预填充（Prefill）与解码（Decode）物理隔离到两组不同的算力卡上，实现卡间 PD 分离，避免预填充计算与流式解码相互干扰；另一方面引入自适应组批调度，根据队列积压情况动态将短请求快速放行、将长请求归拢至同一轮并行处理。实测表明，该机制使高负载下的排队时间（P90）降低了 84%，在 10 QPS 并发压力下实现了首字零超时。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;font-weight: bold;">硬件：深度适配，榨干 950DT 硬件潜能</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">DeepInfer 在设计上需要兼顾不同硬件配置，因此在资源分配、通信路径和算子切分上预留了合理的工程余量，以保障多环境下的通用性与稳定性。智子芯元则充分挖掘了 950DT 的底层优化空间，“榨干” 硬件潜能以实现性能突破。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">具体而言，我们设计了细粒度的分级显存分配策略，并结合词表跨卡分片，使单卡可用并发缓存从 1 GB 扩充至 5 GB 以上；利用昇腾灵衢高速互联实现卡间点对点直传，将 PD 状态交接耗时从约 7 毫秒压缩至 0.75 毫秒。同时，我们按照 950 具体核数等物理规格重排并融合了解码算子，充分释放了硬件的算力潜能。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;font-weight: bold;">方法：AI for Computing 自主迭代，发现并验证优化方案</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">上述优化方案来自智子芯元自研的 AI 计算加速底座 KernelCAT。优化专家设定性能目标并确认关键方案。KernelCAT 结合昇腾 950DT 的硬件特性、DeepSeek-V4.1-Flash 的模型结构和实际请求负载，自主识别优化点，并在 RSI 框架下通过多轮实测验证和迭代，形成面向这一部署场景的特化推理方案。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;text-align: center;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 17px;font-weight: bold;">跨平台延伸验证：</span></span></p><p style="line-height: 1.75em;text-align: center;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 17px;font-weight: bold;">英伟达 B200 实测同样超越 DeepInfer</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">为了验证 KernelCAT 自主优化能力在不同芯片架构上的通用性，智子芯元团队将同一方法延伸至</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">英伟达 B200&nbsp;</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">平台，基于相同的 DeepSeek-V4.1-Flash 模型与同源长短混合请求数据开展了生产级对照实测。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">与昇腾 950DT 上的优化路径一脉相承，KernelCAT 同样从</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">模型、场景、硬件</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">三个维度为 B200 生成了特化推理方案，并顺应硬件差异做出针对性适配：在</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">模型</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">上，同样将预填充卡裁剪为仅加载前 20 层权重，同时结合 B200 的显存特性，将记忆表以无损 FP8 格式分片直接常驻显存；在</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">场景</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">上，采用单机卡间 PD 分离，配合全局动态均衡组批调度与解码端异步零开销流水线，消除混部阻塞与卡间空等；在</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">硬件</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">上，依托 NVLink 高速互联实现跨卡记忆表直读与 PD 状态单边异步直写，并通过无损权重补偿在全部 40 层解锁融合算子、适配宿主机多 NUMA 亲和拓扑。在统一的服务质量要求下，智子芯元方案相比 DeepInfer 基线同样实现领先：</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><ul style="list-style-type: disc;margin-left: 8px;margin-right: 8px;" class="list-paddingleft-1"><li><p style="line-height: 1.75em;"><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">在线承载力提升 38.7%</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">：在同时满足响应速度与流式输出流畅度（90% 请求达标）的前提下，智子芯元方案可稳定承载的在线并发请求率较 DeepInfer 基线</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">提升 38.7%</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">，在线峰值有效吞吐量</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">提升 26.1%</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">。</span></span></p></li></ul><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><ul style="list-style-type: disc;margin-left: 8px;margin-right: 8px;" class="list-paddingleft-1"><li><p style="line-height: 1.75em;"><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">高并发峰值吞吐提升 40.4%</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">：在离线满载压测中，满足统一服务质量门槛下，智子芯元方案的每卡满载净吞吐较 DeepInfer 基线</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">提升 40.4%</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">，最大达标并发承载路数</span></span><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">提升 40.0%</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">。</span></span></p></li></ul><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">B200 平台的完整优化代码、评测脚本与详细实测日志已随开源仓库同步公开，供开发者直接部署与复现验证。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><section data-pm-slice="0 0 []" style="margin-left: 8px;margin-right: 8px;" nodeleaf=""><img data-src="https://mmbiz.qpic.cn/sz_mmbiz_png/5L8bhP5dIqGkicianeaicFJJ1WNM13oWVp4EnC6Jp3hQp0lYBEyTdWDUZxo46hJ8auIvEAYxzoCQrUtic05uNjBQH6KbkIj6oURK1fpia4VTQibib8/640?wx_fmt=png&amp;from=appmsg" class="rich_pages wxw-img" data-ratio="0.47021484375" data-type="png" data-w="2048" data-width="2048" data-height="963" data-imgfileid="503598675" data-aistatus="1"  /></section><section style="margin-left: 8px;margin-right: 8px;"><span data-lark-record-format="docx/record"></span></section><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;text-align: center;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 17px;font-weight: bold;">DeepInfer 之外，</span></span></p><p style="line-height: 1.75em;text-align: center;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 17px;font-weight: bold;">日产超万亿 Token 的实践与观察</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">在生产级对照测试中超越 DeepInfer 的性能基线，是智子芯元优化国产算力推理性能的阶段性成果。然而，当推理系统真正进入大规模 Token 生产场景，性能优势能在多大程度上转化为经营收益？推理引擎决定了算力的产能上限，而真实业务中的负载波动、网络延迟、缓存复用率及服务达标率等因素，则共同决定了这一产能上限能够兑现多少。对于 Token 生产而言，最终考验的是在既定的算力成本下，能够持续交付多少满足服务质量要求、真正被客户消纳的 Token。&nbsp;</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">目前，智子芯元运营多个千卡级国产算力集群，每天生产上万亿 Token，并已实现盈利。自研的 Token 产销平台 KerAPI 将算力产能与真实订单直接对接，完成了从产能到收益的闭环。在此过程中，有三点观察值得分享：</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">首先，优化目标要从测试脚本中的理论吞吐走向真实业务达标。</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">&nbsp;离线满载吞吐体现了系统的产能上限，但在线服务还需要兼顾首字时延、生成速度与输出稳定性。长短请求分布、缓存命中率及流量波动等因素，都会改变系统的实际表现。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">其次，优化范围要从推理引擎延伸至服务全链路。</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">&nbsp;单个算子更快，并不意味着用户能更快得到回答。请求路由、资源分配、缓存复用、排队调度与流量控制，都可能影响最终体验。智子芯元已将 AI for Computing 应用于 Token 生产全链路，基于最大化计算系统有效吞吐的优化原则，让 AI 持续迭代数十项优化：涵盖动态 PD 配比、异构异地 PD 部署、KV 多级缓存管理、独立 SSD 缓存池和多模态模型的 EPD 分离部署等。生产系统需要让这些环节协同工作：在常态负载下提高资源利用率，在突发流量下控制排队与超时，在设备异常时保持服务连续性，让推理系统的性能优势稳定兑现到业务请求上。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf="" style="line-height: 1.75em;"><span textstyle="" style="font-size: 15px;color: rgb(0, 66, 123);font-weight: bold;">最后，优化能力要从静态实例走向常驻动态优化。&nbsp;</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">模型、硬件资源与业务负载不断变化，实际部署方案也需要随之调整。AI for Computing 的价值不仅在于找到某个最佳优化方案，更在于将自主探索、验证与迭代形成可持续的工程能力，为 AI 时代的算力网安装上智能优化器，让 Agent 常驻于算力系统进行动态优化，持续寻找计算资源、模型算法与业务场景之间最优计算通路，将系统数值的优化提升直接兑现为 Token 生产服务链路的利润率。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">随着模型架构、算力硬件和业务负载不断变化，计算系统的最优配置也在持续演进。从算子优化、推理引擎设计到大规模集群调度，智子芯元希望通过 AI for Computing，让计算系统具备持续自我优化的能力。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><span textstyle="" style="font-size: 15px;">未来，团队将通过前沿技术创新与大规模生产实践持续验证和拓展这一技术路径，</span></span><span leaf=""><span textstyle="" style="font-size: 15px;">让每一代国产算力都能在真实业务中释放更大的计算潜力。</span></span></p><p style="line-height: 1.75em;margin-left: 8px;margin-right: 8px;"><span leaf=""><br  /></span></p><ul style="margin-left: 8px;margin-right: 8px;" class="list-paddingleft-1"><li style="-webkit-tap-highlight-color:rgba(0, 0, 0, 0);margin-top:0px;margin-bottom:0px;padding:0px;outline:0px;max-width:100%;font-family:&quot;PingFang SC&quot;, system-ui, -apple-system, BlinkMacSystemFont, &quot;Helvetica Neue&quot;, &quot;Hiragino Sans GB&quot;, &quot;Microsoft YaHei UI&quot;, &quot;Microsoft YaHei&quot;, Arial, sans-serif;font-size:15px;font-style:normal;font-variant-ligatures:normal;font-variant-caps:normal;font-weight:400;letter-spacing:0.544px;orphans:2;text-indent:0px;text-transform:none;widows:2;word-spacing:0px;-webkit-text-stroke-width:0px;white-space:normal;background-color:rgb(255, 255, 255);text-decoration-thickness:initial;text-decoration-style:initial;text-decoration-color:initial;color:rgb(123, 12, 0);box-sizing:border-box !important;overflow-wrap:break-word !important;"><p style="-webkit-tap-highlight-color: rgba(0, 0, 0, 0);margin-top: 0px;margin-bottom: 0px;padding: 0px;outline: 0px;max-width: 100%;clear: both;min-height: 1em;text-align: left;line-height: 1.75em;box-sizing: border-box !important;overflow-wrap: break-word !important;"><span leaf="" data-pm-slice="1 1 [&quot;para&quot;,{&quot;tagName&quot;:&quot;p&quot;,&quot;attributes&quot;:{&quot;style&quot;:&quot;line-height: 1.75em;&quot;},&quot;namespaceURI&quot;:&quot;http://www.w3.org/1999/xhtml&quot;,&quot;data-layout-id&quot;:null,&quot;data-dm-class&quot;:null}]"><span textstyle="" style="font-size: 15px;">开源仓库地址：https://github.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d</span></span></p></li></ul><section><span data-lark-record-data="{&quot;rootId&quot;:&quot;GXuMdw9O1oSpeHxlhL5cUe2vnLc&quot;,&quot;text&quot;:{&quot;initialAttributedTexts&quot;:{&quot;text&quot;:{&quot;0&quot;:&quot;https://github.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d&quot;},&quot;attribs&quot;:{&quot;0&quot;:&quot;*0*1+1w&quot;}},&quot;apool&quot;:{&quot;numToAttrib&quot;:{&quot;0&quot;:[&quot;author&quot;,&quot;7594676801973062615&quot;],&quot;1&quot;:[&quot;link-id&quot;,&quot;f095f64f-9229-4d81-8547-1712acddf077&quot;]},&quot;nextNum&quot;:2,&quot;attribToNum&quot;:{&quot;author,7594676801973062615&quot;:0,&quot;link-id,f095f64f-9229-4d81-8547-1712acddf077&quot;:1}}},&quot;type&quot;:&quot;text&quot;,&quot;referenceRecordMap&quot;:{},&quot;extra&quot;:{&quot;channel&quot;:&quot;saas&quot;,&quot;isEqualBlockSelection&quot;:true,&quot;pasteRandomId&quot;:&quot;0eb87dc2-0ec5-403a-9d82-645fcae9feed&quot;,&quot;mention_page_title&quot;:{},&quot;external_mention_url&quot;:{}},&quot;isKeepQuoteContainer&quot;:false,&quot;isFromCode&quot;:false,&quot;selection&quot;:[{&quot;id&quot;:57,&quot;type&quot;:&quot;text&quot;,&quot;selection&quot;:{&quot;start&quot;:0,&quot;end&quot;:68},&quot;recordId&quot;:&quot;V5x2dq5UCo9hDlxQXZIc2kYvnmb&quot;}],&quot;payloadMap&quot;:{},&quot;isCut&quot;:false}" data-lark-record-format="docx/text"></span></section><p style="-webkit-tap-highlight-color: rgba(0, 0, 0, 0);margin-top: 0px;margin-bottom: 0px;padding: 0px;outline: 0px;max-width: 100%;clear: both;min-height: 1em;text-align: left;line-height: 1.75em;box-sizing: border-box !important;overflow-wrap: break-word !important;"><span leaf="" data-pm-slice="1 1 [&quot;para&quot;,{&quot;tagName&quot;:&quot;p&quot;,&quot;attributes&quot;:{&quot;style&quot;:&quot;line-height: 1.75em;&quot;},&quot;namespaceURI&quot;:&quot;http://www.w3.org/1999/xhtml&quot;,&quot;data-layout-id&quot;:null,&quot;data-dm-class&quot;:null}]"><br  /></span></p><p style="text-align: center;line-height: 1.5em;margin-bottom: 0px;margin-left: 8px;margin-right: 8px;"><span style="font-size: 12px;color: rgb(136, 136, 136);"><span leaf="">© THE END</span></span></p><p style="text-align: center;line-height: 1.5em;margin-bottom: 0px;margin-left: 8px;margin-right: 8px;"><span style="font-size: 12px;color: rgb(136, 136, 136);"><span leaf="">转载请联系本公众号获得授权</span></span></p><p style="text-align: center;line-height: 1.5em;margin-bottom: 0px;margin-left: 8px;margin-right: 8px;"><span style="font-size: 12px;color: rgb(136, 136, 136);"><span leaf="">投稿或寻求报道：liyazhou@jiqizhixin.com</span></span></p><p style="display: none;"><mp-style-type data-value="10000"></mp-style-type></p></div>
+          <script type="text/javascript" nonce="868261431" reportloaderror>
+            var first_sceen__time = (+new Date());
+            if ("" == 1 && document.getElementById('js_content')) {
+              document.getElementById('js_content').addEventListener("selectstart",function(e){ e.preventDefault(); });
+            }
+          </script>
+        </div>
+                <script type="text/javascript" nonce="868261431" reportloaderror>
+       
+       
+        if ("0" == 1) {
+          document.addEventListener("keydown",function(e){
+            if ((e.metaKey || e.ctrlKey) && (e.key === 'c' || e.key === 'C' || e.key === 'x' || e.key === 'X' || e.key === 'a' || e.key === 'A')) {
+              if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') { return; }
+              e.preventDefault();
+            }
+          });
+          document.addEventListener("copy",function(e){
+            var sel = window.getSelection();
+            var content = document.getElementById('js_content');
+            if (sel && sel.rangeCount > 0 && content && content.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+              e.preventDefault();
+            }
+          });
+        }
+        </script>
+
+                <div id="js_tags_preview_toast" class="article-tag__error-tips" style="display: none;">预览时标签不可点</div>
+                
+        <div id="content_bottom_area"></div>
+        
+         <div id="font_pannel_area"></div>
+        
+        
+
+        
+                <div id="js_temp_bottom_area" class="rich_media_tool_area">
+          
+<div class="rich_media_tool__wrp">
+    <div class="rich_media_tool">
+    
+                  
+    <div class="rich_media_info weui-flex rich_media_bottom">
+      
+            
+            
+            
+      <span id="js_dislike_btn_skeleton" class="mp_dislike_btn mp_dislike_btn_skeleton">
+        <span class="mp_dislike_btn__icon" aria-hidden="true"></span>
+        <span class="mp_dislike_btn__text">不喜欢</span>
+      </span>
+    </div>
+  </div>
+  </div>
+
+        </div>
+                        
+              </div>
+    </div>
+
+    <div class="rich_media_area_primary sougou" id="sg_tj" style="display:none"></div>
+
+    
+    <div class="rich_media_area_extra">
+      <div class="rich_media_area_extra_inner">
+        
+        <div id="page_bottom_area"></div>
+      </div>
+    </div>
+
+    
+    <div id="js_pc_qr_code" class="qr_code_pc_outer" style="display:none;">
+      <div class="qr_code_pc_inner">
+        <div class="qr_code_pc">
+          <img id="js_pc_qr_code_img" class="qr_code_pc_img">
+          <p>微信扫一扫<br>关注该公众号</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<div id="js_more_wait_nominate_area"></div>
+<div id="js_related_news_flow_area"></div>
+
+
+<div class="wx_network_msg_wrp" id="js_network_msg_wrp"></div>
+
+
+
+<div id="js_ad_control"></div>
+
+
+<div id="audio_panel_area"></div>
+
+
+<div id="js_profile_card_modal"></div>
+
+
+<div class="comment_primary_emotion_panel_wrp" id="js_emotion_panel_pc" style="display: none">
+  <div class="comment_primary_emotion_panel">
+    <ul class="comment_primary_emotion_list_pc" id="js_emotion_list_pc">
+    </ul>
+  </div>
+</div>
+
+
+<div class="weui-dialog__wrp" id="js_alert_panel" style="display:none;">
+  <div class="weui-mask"></div>
+  <div class="weui-dialog">
+    <div class="weui-dialog__bd" id="js_alert_content"></div>
+    <div class="weui-dialog__ft">
+      <a role="button" tabindex="0" class="weui-dialog__btn weui-dialog__btn_default" id="js_alert_confirm">知道了</a>
+    </div>
+  </div>
+</div>
+
+
+<script type="text/javascript" nonce="868261431" reportloaderror>
+  window.img_popup = 1;
+</script>
+<style>.weui-dialog_link{-webkit-transform:translateY(-75%);transform:translateY(-75%)}</style>
+
+
+<div id="js_pc_weapp_code" class="weui-desktop-popover weui-desktop-popover_pos-up-center weui-desktop-popover_img-text weapp_code_popover" style="display: none;">
+  <div class="weui-desktop-popover__inner">
+      <div class="weui-desktop-popover__desc">
+          <img id="js_pc_weapp_code_img">
+          微信扫一扫<br>使用小程序<span id="js_pc_weapp_code_des"></span>
+      </div>
+  </div>
+</div>
+<div id="js_minipro_dialog" class="outer_dialog" role="dialog" aria-modal="true" tabindex="0" aria-labelledby="js_minipro_dialog_head" style="display:none;">
+  <div class="weui-mask"></div>
+  <div class="weui-dialog weui-dialog_link">
+      <div class="weui-dialog__hd">
+          <strong class="weui-dialog__title" id="js_minipro_dialog_head" tabindex="0"></strong>
+      </div>
+      <div class="weui-dialog__bd" id="js_minipro_dialog_body"></div>
+      
+      <div class="weui-dialog__ft">
+          <a role="button" tabindex="0" id="js_minipro_dialog_cancel" class="weui-dialog__btn weui-dialog__btn_default">取消</a>
+          <a role="button" tabindex="0" id="js_minipro_dialog_ok" class="weui-dialog__btn weui-dialog__btn_primary">允许</a>
+      </div>
+  </div>
+</div>
+<div id="js_link_dialog" class="outer_dialog" role="dialog" aria-modal="true" tabindex="0" aria-labelledby="js_link_dialog_body" style="display:none;">
+  <div class="weui-mask"></div>
+  <div class="weui-dialog weui-dialog_link">
+    <div class="weui-dialog__hd">
+      <strong class="weui-dialog__title" id="js_link_dialog_head" tabindex="0"></strong>
+    </div>
+    <div class="weui-dialog__bd" id="js_link_dialog_body" tabindex="0"></div>
+    
+    <div class="weui-dialog__ft">
+      <a role="button" tabindex="0" id="js_link_dialog_cancel" class="weui-dialog__btn weui-dialog__btn_default">取消</a>
+      <a role="button" tabindex="0" id="js_link_dialog_ok" class="weui-dialog__btn weui-dialog__btn_primary">允许</a>
+    </div>
+  </div>
+</div>
+<div id="js_product_dialog" class="outer_dialog" role="dialog" aria-modal="true" tabindex="0" aria-labelledby="js_product_dialog_body" style="display:none;">
+  <div class="weui-mask"></div>
+  <div class="weui-dialog weui-dialog_link">
+    <div class="weui-dialog__hd">
+      <strong class="weui-dialog__title" id="js_product_dialog_head" tabindex="0"></strong>
+    </div>
+    <div class="weui-dialog__bd" id="js_product_dialog_body" tabindex="0"></div>
+    
+    <div class="weui-dialog__ft">
+      <a role="button" tabindex="0" id="js_product_dialog_cancel" class="weui-dialog__btn weui-dialog__btn_default">取消</a>
+      <a role="button" tabindex="0" id="js_product_dialog_ok" class="weui-dialog__btn weui-dialog__btn_primary">允许</a>
+    </div>
+  </div>
+</div>
+
+<div class="analyze_btn_wrap" id="js_analyze_btn" style="display:none">
+  <button class="close-button">×</button>
+  <button class="go-button wx_tap_card js_wx_tap_highlight">分析</button>
+</div>
+
+
+<div class="weui-dialog__wrp jump_wx_qrcode_dialog" id="js_jump_wx_qrcode_dialog" role="dialog" style="display:none;">
+  <div class="weui-mask js_dialog_mask"></div>
+  <div class="weui-dialog">
+    <div class="weui-dialog__hd">
+      <i class="weui-icon-close-thin js_dialog_close"></i>
+      <div class="qrcode-con">
+        <img class="jump_wx_qrcode_img js_qrcode_img" src="" alt="跳转二维码">
+                <div class="jump_author_avatar_con">
+          <img class="jump_author_avatar" src="http://mmbiz.qpic.cn/mmbiz_png/KmXPKA19gW8Hw3m9nYrAsOLx3ZicPxogLrGibnMYybTBN7EGzEhCVulznVbDob2ib3mwdMMQXtOhO6bqCdSz9kX7w/0?wx_fmt=png" alt="作者头像">
+        </div>
+              </div>
+    </div>
+    <div class="weui-dialog__bd">
+      <p class="jump_wx_qrcode_desc">微信扫一扫可打开此内容，<br>使用完整服务</p>
+    </div>
+  </div>
+</div>
+
+
+  
+  <div id="unlogin_bottom_bar" style="display:none;">
+    <div id="js_article_bottom_bar" class="bottom_bar_wrp js_temp_bottom_bar">
+      <div id="article_bottom_bar_area"></div>
+    </div>
+  
