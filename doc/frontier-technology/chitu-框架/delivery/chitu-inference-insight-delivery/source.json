@@ -1,0 +1,67 @@
+{
+  "title": "【推理技术洞察】赤兔 950DT 低延迟解码：单请求速度卡在权重搬运、通道对齐和投机口径",
+  "generated_at": "2026-12-25 14:48:02",
+  "primary_article": {
+    "title": "单请求输出 1300 Token/s，清程极智首发华为昇腾 950 + DeepSeek 超高速推理方案",
+    "account": "机器之心",
+    "url": "https://mp.weixin.qq.com/s/K1n8wcjgZc-hZVcyB5d4Yg",
+    "published_at": "2026-12-15 11:31:59+08:00",
+    "note": "正文开头不出现公众号、作者、日期和原文链接，这些信息只放在参考资料。"
+  },
+  "first_hand_sources": [
+    {
+      "name": "Chitu LOW_LATENCY_INFER_ON_950",
+      "path": "D:\\WangWei\\workspace\\chitu\\docs\\zh\\LOW_LATENCY_INFER_ON_950.md",
+      "url": "https://github.com/thu-pacman/chitu/blob/public-main/docs/zh/LOW_LATENCY_INFER_ON_950.md"
+    },
+    {
+      "name": "Chitu local repo",
+      "path": "D:\\WangWei\\workspace\\chitu"
+    },
+    {
+      "name": "vllm-ascend DeepSeek-V4.1-Flash tutorial",
+      "path": "D:\\WangWei\\workspace\\vllm-ascend\\docs\\source\\tutorials\\models\\DeepSeek-V4.1-Flash.md"
+    },
+    {
+      "name": "vllm-ascend local repo",
+      "path": "D:\\WangWei\\workspace\\vllm-ascend"
+    },
+    {
+      "name": "CANN Bench leaderboard",
+      "url": "https://cannbench.com/leaderboard"
+    }
+  ],
+  "images": [
+    {
+      "file": "images/fig01.png",
+      "bytes": 709869,
+      "sha256": "b328af0fe3333ceca8c55fe66615ca6c4cdd44d68e34e242eb0ad0c464e4e2a0",
+      "mime": "image/png",
+      "caption": "图 1　公开示意图。Vector Core 拆激活，Cube 对同一块 FP4 权重做六路乘法，Vector Core 再用 FP32 求和。图下方用 1.625 演示分量相加可以还原原值。"
+    },
+    {
+      "file": "images/fig02.png",
+      "bytes": 803312,
+      "sha256": "15f18467a5d706a6175391510f6abab9fc058cd9471727214daba0993367f9b1",
+      "mime": "image/png",
+      "caption": "图 2　八卡 TP 下的通道切分。均分后每卡 288 有效通道，补齐到 320；两卡预存重叠的 64 通道，按专家槽位轮换谁计算这段。"
+    },
+    {
+      "file": "images/fig03.jpg",
+      "bytes": 266043,
+      "sha256": "de67614ee85b22f1db12f24bf53b80df96552704aad129ba5eac39cc00ae4002",
+      "mime": "image/jpeg",
+      "caption": "图 3　原文 AgentX / AIPerf 截图。Output Token Throughput Per User 均值为 843.01 tokens/sec/user。微信原文图声明宽度 2516，当前能取到的原图为 1280×1270 JPEG，关键数字仍可辨认。"
+    },
+    {
+      "file": "images/fig04.png",
+      "bytes": 935935,
+      "sha256": "11bbacc8714201540317c0883a389e0e04a673d8e70ff53f24946875c108aaa7",
+      "mime": "image/png",
+      "caption": "图 4　原文给出的 AIME 2026 对照。横轴是 Reasoning Effort，纵轴是 Pass@1 和平均输出长度。图注写明 n_sample=32、真实 MTP、0 error、0 truncated。"
+    }
+  ],
+  "gif_count": 0,
+  "formula_note": "原文无独立公式图、HTML 表格、代码块和 GIF。机制与成绩以四张配图呈现；AgentX 原图声明宽度 2516，CDN 实际返回 1280×1270 JPEG。",
+  "offline": true
+}
