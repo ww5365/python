@@ -19,7 +19,33 @@ update_op
 
 ### 1.2 HCCL超时问题日志
 
-![image.png](https://2012labs.huawei.com/spark/media/v1/image/preview/71677db0-6724-4468-97ac-814cdc699442_1441x494.png)
+```text
+3619 2026-09-07 12:01:31.46027 [INFO] [2026-09-07 12:01:31.423988: /pks/sfps/SFPS/common/uniquer/npu_hash_uniquer.hpp:1022] UniqueAndPartition4AllI2AIDPS table_id=8 num_keys=1664400 ukeyNum=295194 us=203553
+3620 2026-09-07 12:01:31.960332 [INFO] [2026-09-07 12:01:31.488740: /pks/sfps/SFPS/common/uniquer/npu_hash_uniquer.hpp:1022] UniqueAndPartition4AllI2AIDPS table_id=24 num_keys=2604368 ukeyNum=258689 us=317393
+3621 
+3622 2026-09-07 12:32:13.341227 [ERROR] [PID:1042] 2026-09-07-12:32:13.195.623 Execution Error_Stream_Synchronize_Timeout(EE1002): Stream synchronize timeout. rtStreamSynchronizeWithTimeout execution failed.
+3623 2026-09-07 12:32:13.341227 [ERROR] Possible Cause: 1. The timeout interval may be improperly set.
+3624 2026-09-07 12:32:13.341227 [ERROR] Solutions: 1. Check whether the timeout interval is properly set. 2. Check whether the network is normal.
+3625 2026-09-07 12:32:13.341227 [ERROR] Traceback (most recent call last):
+3626 2026-09-07 12:32:13.341227 [ERROR] synchronize stream timeout; timeout = 1841000ms[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+3627 2026-09-07 12:32:13.341227 [ERROR] Failed to execute rt v2 model for graph npu f_npu_cluster_1682, model id 463.[FUNC:Execute][FILE:graph_model_rt_v2_executor.cc][LINE:1558]
+3628 2026-09-07 12:32:13.341227 [ERROR] failed to execute graph, model_id = 463[FUNC:HandleResult][FILE:hybrid_model_rt_v2_executor.cc][LINE:941]
+3629 2026-09-07 12:32:13.341227 [ERROR] Run graph async failed, error code:1343225860, session_id:0, graph_id:434[FUNC:RunGraphAsyncCallback][FILE:inner_session.cc][LINE:166]
+3630 2026-09-07 12:32:13.341227 [ERROR] Run graph async failed, error code:1343225860, session_id:0, graph_id:434[FUNC:RunGraphAsyncCallback][FILE:ege_api.cc][LINE:88]
+3631 2026-09-07 12:32:13.341227 [INFO] traceback (most recent call last):
+3632 2026-09-07 12:32:13.364287 [INFO] File "/usr/local/miniconda3/envs/py37/lib/python3.7/site-packages/train/train_actors/worker_actor.py", line 91, in execute_train
+3633 2026-09-07 12:32:13.364287 [INFO] fn(*args, **kwargs)
+3634 2026-09-07 12:32:13.364287 [INFO] File "/usr/local/miniconda3/envs/py37/lib/python3.7/site-packages/train/launch/run_train.py", line 42, in wrapper
+3635 2026-09-07 12:32:13.364287 [INFO] return model_train_func(*args, **kwargs)
+3636 2026-09-07 12:32:13.364287 [INFO] File "/opt/huawei/schedule-train/algorithm/npu_test_main.py", line 34, in main
+3637 2026-09-07 12:32:13.364287 [INFO] from core import npu_tf_keras_train
+3638 2026-09-07 12:32:13.364287 [INFO] File "/opt/huawei/schedule-train/algorithm/core/npu_tf_keras_train.py", line 160, in <module>
+3639 2026-09-07 12:32:13.364287 [INFO] shuffle=False
+3640 2026-09-07 12:32:13.364287 [INFO] File "/usr/local/miniconda3/envs/py37/lib/python3.7/site-packages/keras/engine/training.py", line 1184, in fit
+3641 2026-09-07 12:32:13.364287 [INFO] tmp_logs = self.train_function(iterator)
+3642 2026-09-07 12:32:13.364287 [INFO] File "/usr/local/miniconda3/envs/py37/lib/python3.7/site-packages/npu_device/npu_device.py", line 253, in _new_nested_function_call
+3643 2026-09-07 12:32:13.364287 [INFO] return_hacked_def_function function call(self.*func_args, **func_kwargs)
+```
 
 ### 1.3 tf.numpy_function 机制
 
@@ -49,7 +75,7 @@ update_op
 
 ### 1.5 numpy_function影响分析
 
-![image.png](https://2012labs.huawei.com/spark/media/v1/image/preview/d351b77f-bb90-493b-b088-3d7af4867dfb_1756x1290.png)
+![image.png](../assets/20261230110524_zitu_youhua1.jpg)
 
 它把每步训练的关键路径变成了“图执行 → CPU Python 回调 → pybind → 改全局状态 → 回到图执行”的跨边界调用
 
